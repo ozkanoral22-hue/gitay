@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#12100e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Guitar Workshop">
+  <title>Guitar Workshop</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312100e'/%3E%3Cpath d='M50 18 C38 18 30 28 30 40 C30 48 34 54 36 58 C26 64 22 76 28 84 C33 90 42 90 50 90 C58 90 67 90 72 84 C78 76 74 64 64 58 C66 54 70 48 70 40 C70 28 62 18 50 18 Z' fill='none' stroke='%23d99b43' stroke-width='6'/%3E%3Ccircle cx='50' cy='58' r='9' fill='%2312100e' stroke='%23d99b43' stroke-width='4'/%3E%3Cline x1='50' y1='8' x2='50' y2='49' stroke='%23e8e0d4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #12100e;
+      --surface: #1c1915;
+      --surface-2: #26211c;
+      --border: #332c25;
+      --text: #e8e0d4;
+      --muted: #9b8f82;
+      --accent: #d99b43;
+      --accent-dark: #b67c2c;
+      --accent-soft: rgba(217, 155, 67, 0.16);
+      --danger: #d96b5a;
+      --danger-soft: rgba(217, 107, 90, 0.16);
+      --ok: #6ea87b;
+      --ok-soft: rgba(110, 168, 123, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #16110c;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:active { background: var(--accent-dark); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(217, 107, 90, 0.45);
+      color: #f4a498;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: #14110e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    #error-banner {
+      display: none;
+      margin: 12px;
+      padding: 12px 14px;
+      background: #3a1916;
+      border: 1px solid #d96b5a;
+      border-radius: 12px;
+      color: #ffd7d1;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      z-index: 9999;
+      position: relative;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(18, 16, 14, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app-brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .app-main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px calc(82px + env(safe-area-inset-bottom));
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 4px 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .row-card:active { background: var(--surface-2); }
+
+    .row-title { font-size: 16px; font-weight: 600; margin: 0; }
+    .row-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .chevron { color: var(--muted); font-size: 20px; line-height: 1; }
+
+    .progress-track {
+      height: 5px;
+      background: #2b251f;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 4px;
+      min-height: 44px;
+    }
+    .link-btn.muted { color: var(--muted); font-weight: 500; }
+    .link-btn.danger { color: var(--danger); font-weight: 500; }
+
+    .stack-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: 4px;
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 4px 0 10px;
+      min-height: 44px;
+    }
+
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .day-btn {
+      min-height: 46px;
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .day-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .day-btn.is-today .day-dot { background: var(--accent); }
+
+    .timer-display {
+      font-size: 38px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      text-align: center;
+      margin: 6px 0;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-row > button { flex: 1 1 auto; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toggle-pill.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chord-diagrams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .chord-box {
+      background: #14110e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .chord-name { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+
+    .pair-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .pair-card.active { border-color: var(--accent); }
+    .pair-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pair-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: #14110e;
+      border: 2px solid var(--border);
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .check-btn.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #101912;
+      font-weight: 800;
+    }
+    .pair-title { font-size: 16px; font-weight: 700; cursor: pointer; }
+    .pair-log-row {
+      display: grid;
+      grid-template-columns: 74px 74px 1fr auto;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .pair-log-row input, .pair-log-row select {
+      min-height: 40px;
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+
+    .inline-confirm {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #f4a498;
+      margin-top: 8px;
+    }
+
+    .bpm-big {
+      font-size: 56px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      line-height: 1;
+      margin: 6px 0 4px;
+    }
+    .bpm-sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .beat-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .beat-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2b251f;
+      border: 2px solid var(--border);
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+    .beat-dot.accent { border-color: var(--accent); }
+    .beat-dot.active { background: var(--accent); transform: scale(1.25); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 36px; }
+
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #14110e;
+      color: var(--muted);
+    }
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 6px;
+    }
+    .badge.ok { background: var(--ok-soft); color: #9ad1a6; }
+
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 38px repeat(10, minmax(30px, 1fr)) 36px;
+      gap: 3px;
+      min-width: 390px;
+      font-size: 11px;
+    }
+    .mx-head, .mx-avg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-weight: 700;
+      min-height: 28px;
+    }
+    .mx-cell {
+      min-height: 30px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      background: #241f1a;
+      color: var(--text);
+    }
+    .mx-cell.diag { background: transparent; cursor: default; opacity: 0.25; }
+    .mx-cell.sel { border: 2px solid #fff3df; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+    }
+    .cal-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: #241f1a;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(20, 17, 14, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      min-height: 52px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #12100e;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .modal-body { flex: 1; display: flex; flex-direction: column; overflow: auto; }
+    .pdf-frame { flex: 1; width: 100%; border: none; background: #1d1915; min-height: 300px; }
+    .modal-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #2b241d;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 120;
+      max-width: 92vw;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    #toast.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div id="error-banner"></div>
+
+  <header class="app-header">
+    <div class="app-brand">Guitar Workshop</div>
+  </header>
+
+  <main class="app-main">
+    <!-- 1. TODAY -->
+    <section id="view-today" class="view active">
+      <h1 class="page-title">Today</h1>
+      <div id="today-list"></div>
+
+      <div class="stack-links">
+        <button type="button" class="link-btn" id="btn-toggle-add-routine">+ Add routine block</button>
+        <button type="button" class="link-btn danger" id="btn-toggle-remove-routine">− Remove routine</button>
+      </div>
+
+      <div id="add-routine-form" class="card" style="display:none; margin-top:8px;">
+        <div class="form-group">
+          <label class="form-label" for="rt-title">Block name</label>
+          <input id="rt-title" type="text" placeholder="e.g. Finger exercise">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="rt-min">Duration (min)</label>
+            <input id="rt-min" type="number" min="1" max="180" value="10">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rt-freq">Frequency</label>
+            <input id="rt-freq" type="text" value="Every day">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rt-note">Note (optional)</label>
+          <input id="rt-note" type="text" placeholder="Short reminder">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-save-routine">Add</button>
+          <button type="button" id="btn-cancel-routine">Cancel</button>
+        </div>
+      </div>
+
+      <div id="remove-routine-panel" class="card" style="display:none; margin-top:8px;">
+        <div class="row-title" style="margin-bottom:8px;">Remove routine</div>
+        <div id="remove-routine-list"></div>
+      </div>
+
+      <div id="hidden-builtins-box" class="card" style="display:none; margin-top:8px;">
+        <div class="row-sub" style="margin-bottom:8px;">Restore hidden blocks</div>
+        <div id="hidden-builtins-btns" class="btn-row"></div>
+      </div>
+
+      <div class="footer-links">
+        <button type="button" class="link-btn muted" id="btn-export-json">Backup (JSON)</button>
+        <button type="button" class="link-btn muted" id="btn-import-json">Restore (JSON)</button>
+        <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;">
+      </div>
+    </section>
+
+    <!-- 1b. STRETCHING -->
+    <section id="view-stretch" class="view">
+      <button type="button" class="back-link" data-nav="today">← Today</button>
+      <h1 class="page-title">Stretching</h1>
+      <div class="card">
+        <div class="row-sub" style="text-align:center;">Every day · 5 min</div>
+        <div id="stretch-timer" class="timer-display">05:00</div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-stretch-start">Start</button>
+          <button type="button" id="btn-stretch-reset">Reset</button>
+        </div>
+      </div>
+      <div id="stretch-steps"></div>
+    </section>
+
+    <!-- 1c. CHORD CHANGES -->
+    <section id="view-chords" class="view">
+      <button type="button" class="back-link" data-nav="today">← Today</button>
+      <h1 class="page-title">Chord Changes</h1>
+
+      <div id="chord-days" class="day-strip"></div>
+      <div id="chord-day-info" class="row-sub" style="margin-bottom:10px;"></div>
+
+      <div class="card">
+        <div style="text-align:center; font-weight:700; color:var(--accent); font-size:18px;" id="active-pair-label">C — D7</div>
+        <div id="chord-timer" class="timer-display">02:00</div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" id="btn-chord-prev">‹ Prev</button>
+          <button type="button" class="btn-primary" id="btn-chord-start">Start</button>
+          <button type="button" id="btn-chord-next">Next ›</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-chord-reset" class="btn-sm">Reset</button>
+          <button type="button" id="btn-toggle-auto" class="toggle-pill on">Auto-next</button>
+          <button type="button" id="btn-toggle-chord-metro" class="toggle-pill">♪ 60</button>
+          <button type="button" id="btn-toggle-diagrams" class="toggle-pill">Chords</button>
+        </div>
+        <div id="chord-diagrams" class="chord-diagrams" style="display:none;"></div>
+      </div>
+
+      <div id="chord-pairs-list"></div>
+
+      <div class="stack-links">
+        <button type="button" class="link-btn" id="btn-toggle-add-pair">+ Add pair</button>
+        <button type="button" class="link-btn muted" id="btn-restore-pairs">Restore default 45 pairs</button>
+      </div>
+
+      <div id="add-pair-form" class="card" style="display:none; margin-top:8px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="np-a">Chord 1</label>
+            <input id="np-a" type="text" placeholder="e.g. C">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="np-b">Chord 2</label>
+            <input id="np-b" type="text" placeholder="e.g. F">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-save-pair">Add</button>
+          <button type="button" id="btn-cancel-pair">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1d. CUSTOM ROUTINE TIMER VIEW -->
+    <section id="view-routine" class="view">
+      <button type="button" class="back-link" data-nav="today">← Today</button>
+      <h1 class="page-title" id="rtv-title">Routine</h1>
+      <div class="card">
+        <div id="rtv-sub" class="row-sub" style="text-align:center;">Every day · 10 min</div>
+        <div id="rtv-timer" class="timer-display">10:00</div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn-primary" id="btn-rtv-start">Start</button>
+          <button type="button" id="btn-rtv-reset">Reset</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-rtv-metro" class="toggle-pill">♪ 60</button>
+          <button type="button" id="btn-rtv-done" class="btn-sm">Mark Done</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-title" style="margin-bottom:8px;">Log Practice</div>
+        <div class="pair-log-row">
+          <input type="number" placeholder="BPM" id="rtv-bpm">
+          <input type="number" placeholder="Reps" id="rtv-reps">
+          <input type="text" placeholder="Note" id="rtv-note">
+          <button type="button" class="btn-sm btn-primary" id="btn-rtv-save">Save</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. METHOD BOOKS -->
+    <section id="view-books" class="view">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h1 class="page-title" style="margin-bottom:10px;">Method Books</h1>
+        <button type="button" class="btn-primary btn-sm" id="btn-new-book">+ Add book</button>
+      </div>
+
+      <div id="book-form" class="card" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="bk-title">Book title</label>
+          <input id="bk-title" type="text" placeholder="e.g. Hal Leonard Book 1">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="bk-total">Total pages</label>
+            <input id="bk-total" type="number" min="0" placeholder="48">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bk-page">Current page</label>
+            <input id="bk-page" type="number" min="1" value="1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="bk-min">Daily goal (min)</label>
+            <input id="bk-min" type="number" min="1" value="15">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bk-pdf">PDF file</label>
+            <input id="bk-pdf" type="file" accept="application/pdf,.pdf" style="padding:7px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bk-note">Note</label>
+          <input id="bk-note" type="text" placeholder="Practice note">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-save-book">Save</button>
+          <button type="button" id="btn-cancel-book">Cancel</button>
+        </div>
+      </div>
+
+      <div id="books-list"></div>
+    </section>
+
+    <!-- 2b. BOOK TOPICS (Full-page view) -->
+    <section id="view-book-topics" class="view">
+      <button type="button" class="back-link" data-nav="books">← Method Books</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h1 class="page-title" id="bt-page-title" style="margin-bottom:6px;">Topics</h1>
+        <button type="button" class="btn-primary btn-sm" id="btn-bt-toggle-add">+ Add topic</button>
+      </div>
+      <div id="bt-book-sub" class="row-sub" style="margin-bottom:12px;"></div>
+
+      <div id="bt-add-form" class="card" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="bt-title">Topic / Chapter name</label>
+          <input id="bt-title" type="text" placeholder="e.g. Alternating Bass">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="bt-pages">Pages</label>
+            <input id="bt-pages" type="text" placeholder="e.g. 12-15">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bt-bpm">Target BPM (opt.)</label>
+            <input id="bt-bpm" type="number" min="10" max="300" placeholder="80">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bt-note">Note (optional)</label>
+          <input id="bt-note" type="text" placeholder="Short reminder">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-bt-save">Add</button>
+          <button type="button" id="btn-bt-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <div id="bt-list"></div>
+    </section>
+
+    <!-- 3. METRONOME -->
+    <section id="view-metro" class="view">
+      <h1 class="page-title">Metronome</h1>
+      <div class="card">
+        <div id="metro-bpm" class="bpm-big">60</div>
+        <div class="bpm-sub">BPM</div>
+        <input type="range" id="metro-slider" min="30" max="240" value="60">
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" id="btn-bpm-m5">−5</button>
+          <button type="button" id="btn-bpm-m1">−1</button>
+          <button type="button" id="btn-bpm-tap">Tap</button>
+          <button type="button" id="btn-bpm-p1">+1</button>
+          <button type="button" id="btn-bpm-p5">+5</button>
+        </div>
+        <div id="metro-dots" class="beat-dots"></div>
+        <div class="form-label">Time signature</div>
+        <div class="seg-row" id="metro-sigs">
+          <button type="button" class="seg-btn active" data-sig="4/4">4/4</button>
+          <button type="button" class="seg-btn" data-sig="3/4">3/4</button>
+          <button type="button" class="seg-btn" data-sig="6/8">6/8</button>
+          <button type="button" class="seg-btn" data-sig="5/8">5/8 (2+3)</button>
+        </div>
+        <div class="form-label">Sound profile</div>
+        <div class="seg-row" id="metro-sounds">
+          <button type="button" class="seg-btn active" data-sound="wood">Wood</button>
+          <button type="button" class="seg-btn" data-sound="click">Click</button>
+          <button type="button" class="seg-btn" data-sound="rim">Rimshot</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" id="btn-metro-triplet" class="toggle-pill" style="flex:1;">Triplet</button>
+        </div>
+        <button type="button" class="btn-primary" id="btn-metro-start" style="width:100%; min-height:50px;">Start</button>
+      </div>
+    </section>
+
+    <!-- 4. GOALS -->
+    <section id="view-goals" class="view">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h1 class="page-title" style="margin-bottom:10px;">Goals</h1>
+        <button type="button" class="btn-primary btn-sm" id="btn-new-goal">+ Add goal</button>
+      </div>
+
+      <div id="goal-form" class="card" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="gl-title">Goal name</label>
+          <input id="gl-title" type="text" placeholder="e.g. 80 BPM">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-save-goal">Save</button>
+          <button type="button" id="btn-cancel-goal">Cancel</button>
+        </div>
+      </div>
+
+      <div id="goals-list"></div>
+    </section>
+
+    <!-- 5. PROGRESS -->
+    <section id="view-progress" class="view">
+      <h1 class="page-title">Progress</h1>
+
+      <div class="seg-row" id="prog-routine-tabs" style="margin-bottom:12px;"></div>
+
+      <div id="prog-panel-chords">
+        <div class="card">
+          <div class="seg-row" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn active" id="prog-metric-bpm">BPM</button>
+            <button type="button" class="seg-btn" id="prog-metric-changes">Reps</button>
+          </div>
+          <div class="form-row" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="prog-target-input">Target line</label>
+              <input id="prog-target-input" type="number" min="10" max="300" value="80">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-sm" id="btn-load-sample">Preview sample data</button>
+              <button type="button" class="btn-sm btn-danger" id="btn-clear-sample" style="display:none;">Clear samples</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:180px;">
+              <div class="row-title" id="trend-title">C — D7</div>
+              <select id="prog-pair-select" style="max-width:180px; min-height:36px; padding:4px 8px; font-size:13px;"></select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="row-sub" id="trend-summary"></div>
+              <select id="prog-step-select" aria-label="Date interval" style="width:auto; min-height:30px; padding:2px 8px; font-size:12px; border-radius:8px;">
+                <option value="5">5-Day</option>
+                <option value="1">Daily</option>
+              </select>
+            </div>
+          </div>
+          <div id="trend-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-title" style="margin-bottom:6px;">Most Improved</div>
+          <div id="prog-improved" class="row-sub"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-title" style="margin-bottom:6px;">Weak Links</div>
+          <div id="prog-weak" class="row-sub"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-title" style="margin-bottom:8px;">Recent Logs</div>
+          <div id="logs-list"></div>
+        </div>
+      </div>
+
+      <div id="prog-panel-stretch" style="display:none;">
+        <div class="card">
+          <div class="row-title" style="margin-bottom:6px;">Stretching</div>
+          <div id="prog-stretch-stats" class="row-sub"></div>
+        </div>
+        <div class="card">
+          <div class="row-title" style="margin-bottom:8px;">Completed Dates</div>
+          <div id="prog-stretch-logs"></div>
+        </div>
+      </div>
+
+      <div id="prog-panel-custom" style="display:none;">
+        <div class="card">
+          <div class="row-title" id="prog-custom-title" style="margin-bottom:6px;">Routine</div>
+          <div id="prog-custom-stats" class="row-sub"></div>
+        </div>
+        <div class="card" id="prog-custom-chart-card" style="display:none;">
+          <div class="seg-row" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn active" id="pc-metric-bpm">BPM</button>
+            <button type="button" class="seg-btn" id="pc-metric-reps">Reps</button>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="pc-target-input">Target line</label>
+            <input id="pc-target-input" type="number" min="10" max="300" value="80">
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div class="row-title" id="prog-custom-chart-title">BPM Trend</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="row-sub" id="prog-custom-chart-sum"></div>
+              <select id="pc-step-select" aria-label="Date interval" style="width:auto; min-height:30px; padding:2px 8px; font-size:12px; border-radius:8px;">
+                <option value="5">5-Day</option>
+                <option value="1">Daily</option>
+              </select>
+            </div>
+          </div>
+          <div id="prog-custom-chart"></div>
+        </div>
+        <div class="card">
+          <div class="row-title" style="margin-bottom:8px;">Recent Logs</div>
+          <div id="prog-custom-logs"></div>
+        </div>
+      </div>
+
+      <div id="prog-panel-topics" style="display:none;">
+        <div class="card">
+          <div class="form-row" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="pt-book-select">Book</label>
+              <select id="pt-book-select"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="pt-topic-select">Topic</label>
+              <select id="pt-topic-select"></select>
+            </div>
+          </div>
+          <div class="seg-row" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn active" id="pt-metric-bpm">BPM</button>
+            <button type="button" class="seg-btn" id="pt-metric-reps">Reps</button>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="pt-target-input">Target line</label>
+            <input id="pt-target-input" type="number" min="10" max="300" value="80">
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div>
+              <div class="row-title" id="pt-chart-title">Method Topics</div>
+              <div class="row-sub" id="pt-stats"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="row-sub" id="pt-chart-sum"></div>
+              <select id="pt-step-select" aria-label="Date interval" style="width:auto; min-height:30px; padding:2px 8px; font-size:12px; border-radius:8px;">
+                <option value="5">5-Day</option>
+                <option value="1">Daily</option>
+              </select>
+            </div>
+          </div>
+          <div id="pt-chart"></div>
+        </div>
+        <div class="card">
+          <div class="row-title" style="margin-bottom:8px;">Recent Logs</div>
+          <div id="pt-logs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIXED BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Main menu">
+    <button type="button" class="nav-btn active" data-nav="today">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+      <span>Today</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="books">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Method</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="metro">
+      <svg viewBox="0 0 24 24"><path d="M12 3l6 18H6L12 3z"/><path d="M12 17l5-9"/></svg>
+      <span>Metronome</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="goals">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      <span>Goals</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="progress">
+      <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/></svg>
+      <span>Progress</span>
+    </button>
+  </nav>
+
+  <!-- PDF / BOOK MODAL -->
+  <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="pm-title">Book</div>
+      <div style="display:flex; gap:6px;">
+        <a id="pm-newtab" target="_blank" rel="noopener" style="display:none; color:var(--accent); text-decoration:none; font-size:13px; padding:8px 10px; border:1px solid var(--border); border-radius:8px;">↗ New Tab</a>
+        <button type="button" class="btn-sm" id="pm-close">Close</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="pm-frame" class="pdf-frame" title="PDF Preview"></iframe>
+      <div id="pm-empty" style="display:none; padding:28px 16px; text-align:center; color:var(--muted);">No PDF selected for this book. You can continue tracking page and time.</div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn-sm" id="pm-prev">‹</button>
+        <span id="pm-page" style="font-size:14px; font-weight:700;">p. 1</span>
+        <button type="button" class="btn-sm" id="pm-next">›</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span id="pm-timer" style="font-variant-numeric:tabular-nums; font-weight:700;">15:00</span>
+        <button type="button" class="btn-sm" id="pm-tstart">Start</button>
+        <button type="button" class="btn-sm" id="pm-metro">♪ 60</button>
+        <button type="button" class="btn-primary btn-sm" id="pm-done">Done / Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast">
+    <span id="toast-msg"></span>
+    <button type="button" class="btn-sm" id="toast-undo" style="display:none;">Undo</button>
+  </div>
+
+  <script>
+    function showErrorBanner(msg) {
+      try {
+        var el = document.getElementById('error-banner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.textContent = 'App error: ' + String(msg || 'Unknown error');
+      } catch (e) {}
+    }
+    window.onerror = function (message, source, lineno) {
+      showErrorBanner(message + ' (line ' + lineno + ')');
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function (ev) {
+      showErrorBanner(ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise error');
+    });
+
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'gitar_atolyesi_v4';
+      var DB_NAME = 'GitarAtolyesiDB';
+      var DB_STORE = 'pdfs';
+
+      var CORE_CHORDS = ['C', 'D', 'E', 'G', 'A', 'Em', 'Dm', 'Am', 'G7', 'D7'];
+      var DAYS = [
+        { k: 'M', n: 'Monday' },
+        { k: 'T', n: 'Tuesday' },
+        { k: 'W', n: 'Wednesday' },
+        { k: 'T', n: 'Thursday' },
+        { k: 'F', n: 'Friday' },
+        { k: 'S', n: 'Saturday' },
+        { k: 'S', n: 'Sunday' }
+      ];
+
+      var DEFAULT_DAYS = [
+        ['C-D7', 'D-G7', 'E-Am', 'G-Dm', 'A-Em', 'Am-D7', 'C-Em'],
+        ['D-D7', 'C-E', 'G-G7', 'A-Am', 'Em-Dm', 'Dm-G7', 'D-A'],
+        ['E-D7', 'D-G', 'C-A', 'Em-G7', 'Dm-Am', 'E-G', 'G7-D7'],
+        ['G-D7', 'E-A', 'D-Em', 'C-Dm', 'Am-G7', 'C-Am'],
+        ['A-D7', 'G-Em', 'E-Dm', 'D-Am', 'C-G7', 'D-Dm'],
+        ['Em-D7', 'A-Dm', 'G-Am', 'E-G7', 'C-D', 'E-Em'],
+        ['Dm-D7', 'Em-Am', 'A-G7', 'C-G', 'D-E', 'G-A']
+      ];
+
+      var STRETCH_STEPS = [];
+
+      var CHORD_SHAPES = {
+        C: { f: [-1, 3, 2, 0, 1, 0], g: [0, 3, 2, 0, 1, 0] },
+        D: { f: [-1, -1, 0, 2, 3, 2], g: [0, 0, 0, 1, 3, 2] },
+        E: { f: [0, 2, 2, 1, 0, 0], g: [0, 2, 3, 1, 0, 0] },
+        G: { f: [3, 2, 0, 0, 0, 3], g: [2, 1, 0, 0, 0, 3] },
+        A: { f: [-1, 0, 2, 2, 2, 0], g: [0, 0, 1, 2, 3, 0] },
+        Em: { f: [0, 2, 2, 0, 0, 0], g: [0, 2, 3, 0, 0, 0] },
+        Dm: { f: [-1, -1, 0, 2, 3, 1], g: [0, 0, 0, 2, 3, 1] },
+        Am: { f: [-1, 0, 2, 2, 1, 0], g: [0, 0, 2, 3, 1, 0] },
+        G7: { f: [3, 2, 0, 0, 0, 1], g: [3, 2, 0, 0, 0, 1] },
+        D7: { f: [-1, -1, 0, 2, 1, 2], g: [0, 0, 0, 2, 1, 3] },
+        F: { f: [1, 3, 3, 2, 1, 1], g: [1, 3, 4, 2, 1, 1] },
+        Bm: { f: [-1, 2, 4, 4, 3, 2], g: [0, 1, 3, 4, 2, 1] }
+      };
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function todayWeekdayIdx() { return (new Date().getDay() + 6) % 7; }
+      function fmtTime(sec) { var s = Math.max(0, Math.floor(sec)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function uid(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+      function pairParts(ps) { var arr = String(ps || '').split('-'); return [String(arr[0] || '').trim(), String(arr[1] || '').trim()]; }
+      function canonicalKey(a, b) { var arr = [String(a || '').trim(), String(b || '').trim()].sort(); return arr[0] + '|' + arr[1]; }
+      function pairLabel(key) { return String(key || '').replace('|', ' — ').replace('-', ' — '); }
+      function cloneDays(days) { return days.map(function (d) { return d.slice(); }); }
+      function addDays(dateStr, delta) {
+        var p = dateStr.split('-');
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        d.setDate(d.getDate() + delta);
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+      function diffDays(a, b) {
+        var pa = a.split('-'), pb = b.split('-');
+        return Math.round((new Date(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2])) - new Date(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]))) / 86400000);
+      }
+
+      function defaultState() {
+        var wd = todayWeekdayIdx();
+        return {
+          hiddenBuiltins: { stretch: false, chords: false },
+          routines: [],
+          routineLogs: {},
+          stretchLogs: {},
+          chordDays: cloneDays(DEFAULT_DAYS),
+          selectedDayIdx: wd,
+          activePair: DEFAULT_DAYS[wd][0],
+          autoNext: true,
+          pairDone: {},
+          transitionLogs: [],
+          books: [],
+          goals: [{ id: 'g1', title: '80 BPM', done: false }],
+          practiceLog: {},
+          metro: { bpm: 60, sig: '4/4', sound: 'wood', triplet: false },
+          prog: { metric: 'bpm', customMetric: 'bpm', dateStep: 5, targetBpm: 80, targetChanges: 60, customTargets: {}, selectedKey: canonicalKey('C', 'D7'), activeTab: 'chords' }
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var obj = JSON.parse(raw);
+          if (!obj || typeof obj !== 'object') return defaultState();
+          var def = defaultState();
+          def.hiddenBuiltins = obj.hiddenBuiltins && typeof obj.hiddenBuiltins === 'object' ? obj.hiddenBuiltins : def.hiddenBuiltins;
+          def.routines = Array.isArray(obj.routines) ? obj.routines : [];
+          def.routineLogs = obj.routineLogs && typeof obj.routineLogs === 'object' ? obj.routineLogs : {};
+          def.stretchLogs = obj.stretchLogs && typeof obj.stretchLogs === 'object' ? obj.stretchLogs : {};
+          def.chordDays = Array.isArray(obj.chordDays) && obj.chordDays.length === 7 ? obj.chordDays : cloneDays(DEFAULT_DAYS);
+          def.selectedDayIdx = typeof obj.selectedDayIdx === 'number' ? Math.max(0, Math.min(6, obj.selectedDayIdx)) : def.selectedDayIdx;
+          def.activePair = typeof obj.activePair === 'string' && obj.activePair ? obj.activePair : (def.chordDays[def.selectedDayIdx][0] || '');
+          def.autoNext = obj.autoNext !== false;
+          def.pairDone = obj.pairDone && typeof obj.pairDone === 'object' ? obj.pairDone : {};
+          def.transitionLogs = Array.isArray(obj.transitionLogs) ? obj.transitionLogs : [];
+          def.books = Array.isArray(obj.books) ? obj.books.map(function (b) {
+            if (!Array.isArray(b.chapters)) b.chapters = [];
+            return b;
+          }) : [];
+          def.goals = Array.isArray(obj.goals) && obj.goals.length ? obj.goals.map(function (g) {
+            return { id: g.id || uid('g'), title: g.title || '80 BPM', done: Boolean(g.done || g.pct >= 100) };
+          }) : def.goals;
+          def.practiceLog = obj.practiceLog && typeof obj.practiceLog === 'object' ? obj.practiceLog : {};
+          if (obj.metro) {
+            def.metro.bpm = Math.max(30, Math.min(240, Number(obj.metro.bpm) || 60));
+            def.metro.sig = obj.metro.sig || '4/4';
+            def.metro.sound = obj.metro.sound || 'wood';
+            def.metro.triplet = Boolean(obj.metro.triplet);
+          }
+          if (obj.prog) {
+            def.prog.metric = obj.prog.metric === 'changes' ? 'changes' : 'bpm';
+            def.prog.customMetric = obj.prog.customMetric === 'reps' ? 'reps' : 'bpm';
+            def.prog.dateStep = obj.prog.dateStep === 1 ? 1 : 5;
+            def.prog.targetBpm = Number(obj.prog.targetBpm) || 80;
+            def.prog.targetChanges = Number(obj.prog.targetChanges) || 60;
+            def.prog.customTargets = obj.prog.customTargets && typeof obj.prog.customTargets === 'object' ? obj.prog.customTargets : {};
+            def.prog.selectedKey = obj.prog.selectedKey || canonicalKey('C', 'D7');
+            def.prog.activeTab = typeof obj.prog.activeTab === 'string' && obj.prog.activeTab ? obj.prog.activeTab : 'chords';
+          }
+          return def;
+        } catch (e) { return defaultState(); }
+      }
+
+      var state = loadState();
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+      var toastTimer = null, undoFn = null;
+      function toast(msg, onUndo) {
+        var box = document.getElementById('toast'), m = document.getElementById('toast-msg'), u = document.getElementById('toast-undo');
+        m.textContent = msg;
+        undoFn = typeof onUndo === 'function' ? onUndo : null;
+        u.style.display = undoFn ? 'inline-block' : 'none';
+        box.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { box.classList.remove('show'); undoFn = null; }, undoFn ? 4500 : 2400);
+      }
+
+      var memBlobs = {};
+      function openDb() {
+        return new Promise(function (resolve, reject) {
+          if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+          };
+          req.onsuccess = function (e) { resolve(e.target.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+      function putPdf(id, blob) {
+        memBlobs[id] = blob;
+        return openDb().then(function (db) {
+          return new Promise(function (resolve) {
+            var tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(blob, id);
+            tx.oncomplete = function () { db.close(); resolve(true); };
+            tx.onerror = function () { db.close(); resolve(false); };
+          });
+        }).catch(function () { return false; });
+      }
+      function getPdf(id) {
+        if (memBlobs[id]) return Promise.resolve(memBlobs[id]);
+        return openDb().then(function (db) {
+          return new Promise(function (resolve) {
+            var tx = db.transaction(DB_STORE, 'readonly');
+            var req = tx.objectStore(DB_STORE).get(id);
+            req.onsuccess = function () { db.close(); resolve(req.result || null); };
+            req.onerror = function () { db.close(); resolve(null); };
+          });
+        }).catch(function () { return null; });
+      }
+      function delPdf(id) {
+        delete memBlobs[id];
+        openDb().then(function (db) {
+          var tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = function () { db.close(); };
+        }).catch(function () {});
+      }
+
+      var audioCtx = null, metroRunning = false, metroTimer = null, tapTimes = [];
+      function getCtx() {
+        try {
+          if (!audioCtx) { var C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+        return audioCtx;
+      }
+      function sigBeats(sig) { return sig === '3/4' ? 3 : sig === '6/8' ? 6 : sig === '5/8' ? 5 : 4; }
+      function playClick(accent) {
+        var ctx = getCtx(); if (!ctx) return;
+        try {
+          var now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain(), s = state.metro.sound;
+          if (s === 'wood') { osc.type = 'triangle'; osc.frequency.setValueAtTime(accent ? 980 : 720, now); osc.frequency.exponentialRampToValueAtTime(340, now + 0.04); }
+          else if (s === 'rim') { osc.type = 'square'; osc.frequency.setValueAtTime(accent ? 640 : 460, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.03); }
+          else { osc.type = 'sine'; osc.frequency.setValueAtTime(accent ? 1500 : 1080, now); }
+          gain.gain.setValueAtTime(accent ? 0.3 : 0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.06);
+        } catch (e) {}
+      }
+      function playChime() {
+        var ctx = getCtx(); if (!ctx) return;
+        try {
+          var now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(990, now + 0.14);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.46);
+        } catch (e) {}
+      }
+      function renderMetroDots(activeIdx) {
+        var total = sigBeats(state.metro.sig), html = '';
+        for (var i = 0; i < total; i++) {
+          var isAcc = (i === 0) || (state.metro.sig === '5/8' && i === 2);
+          html += '<div class="beat-dot' + (isAcc ? ' accent' : '') + (i === activeIdx ? ' active' : '') + '"></div>';
+        }
+        document.getElementById('metro-dots').innerHTML = html;
+      }
+      function syncMetroUI() {
+        var bpm = state.metro.bpm;
+        document.getElementById('metro-bpm').textContent = bpm;
+        document.getElementById('metro-slider').value = bpm;
+        document.getElementById('btn-metro-start').textContent = metroRunning ? 'Stop' : 'Start';
+        var cm = document.getElementById('btn-toggle-chord-metro');
+        if (cm) { cm.textContent = '♪ ' + bpm; cm.classList.toggle('on', metroRunning); }
+        var pm = document.getElementById('pm-metro');
+        if (pm) pm.textContent = '♪ ' + bpm;
+        var rtm = document.getElementById('btn-rtv-metro');
+        if (rtm) { rtm.textContent = '♪ ' + bpm; rtm.classList.toggle('on', metroRunning); }
+        document.getElementById('btn-metro-triplet').classList.toggle('on', state.metro.triplet);
+        document.querySelectorAll('#metro-sigs .seg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sig') === state.metro.sig); });
+        document.querySelectorAll('#metro-sounds .seg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sound') === state.metro.sound); });
+      }
+      function startMetroInterval() {
+        if (metroTimer) clearInterval(metroTimer);
+        var div = state.metro.triplet ? 3 : 1, ms = (60000 / state.metro.bpm) / div, step = 0;
+        metroTimer = setInterval(function () {
+          var total = sigBeats(state.metro.sig), isMain = (step % div) === 0, bIdx = Math.floor(step / div) % total;
+          var isAcc = isMain && (bIdx === 0 || (state.metro.sig === '5/8' && bIdx === 2));
+          playClick(isAcc);
+          if (isMain) renderMetroDots(bIdx);
+          step++;
+        }, ms);
+      }
+      function toggleMetro() {
+        if (metroRunning) { metroRunning = false; if (metroTimer) { clearInterval(metroTimer); metroTimer = null; } renderMetroDots(-1); }
+        else { getCtx(); metroRunning = true; playClick(true); renderMetroDots(0); startMetroInterval(); }
+        syncMetroUI();
+      }
+      function setBpm(v) {
+        state.metro.bpm = Math.max(30, Math.min(240, Math.round(Number(v) || 60)));
+        saveState(); syncMetroUI();
+        if (metroRunning) startMetroInterval();
+      }
+
+      function showView(name) {
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+        var target = document.getElementById('view-' + name);
+        if (target) target.classList.add('active');
+        var navMap = (name === 'stretch' || name === 'chords' || name === 'routine') ? 'today' : (name === 'book-topics' ? 'books' : name);
+        document.querySelectorAll('.bottom-nav .nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-nav') === navMap); });
+        if (name === 'today') renderToday();
+        else if (name === 'stretch') renderStretch();
+        else if (name === 'chords') renderChords();
+        else if (name === 'routine') renderRoutineView();
+        else if (name === 'books') renderBooks();
+        else if (name === 'book-topics') renderBookTopics();
+        else if (name === 'metro') { syncMetroUI(); renderMetroDots(-1); }
+        else if (name === 'goals') renderGoals();
+        else if (name === 'progress') renderProgress();
+      }
+
+      var confirmRemoveRoutineId = null;
+      function renderToday() {
+        var list = document.getElementById('today-list'), tk = todayStr(), html = '';
+        if (!state.hiddenBuiltins.stretch) {
+          var sLog = state.stretchLogs[tk] || {};
+          var sDone = Boolean(sLog.done);
+          html += '<div class="card row-card">'
+            + '<div style="display:flex; align-items:center; gap:10px; flex:1; cursor:pointer;" data-open="stretch">'
+            + '<div><div class="row-title">Stretching</div><div class="row-sub">Every day · 5 min' + (sDone ? ' · Done' : '') + '</div></div>'
+            + '</div>'
+            + '<div style="display:flex; align-items:center; gap:8px;">'
+            + '<button type="button" class="check-btn' + (sDone ? ' done' : '') + '" data-toggle-stretch="1">' + (sDone ? '✓' : '') + '</button>'
+            + '<div class="chevron" data-open="stretch" style="cursor:pointer;">›</div>'
+            + '</div>'
+            + '</div>';
+        }
+        if (!state.hiddenBuiltins.chords) {
+          var dIdx = state.selectedDayIdx, pairs = state.chordDays[dIdx] || [], doneCnt = 0;
+          pairs.forEach(function (ps) { var pr = pairParts(ps); if (state.pairDone[canonicalKey(pr[0], pr[1])]) doneCnt++; });
+          var pct = pairs.length ? Math.round((doneCnt / pairs.length) * 100) : 0;
+          var allChordsDone = pairs.length > 0 && doneCnt === pairs.length;
+          html += '<div class="card row-card">'
+            + '<div style="flex:1; cursor:pointer;" data-open="chords">'
+            + '<div class="row-title">Chord Changes</div>'
+            + '<div class="row-sub">' + esc(DAYS[dIdx].n) + ' · ' + (pairs.length * 2) + ' min · ' + doneCnt + '/' + pairs.length + ' pairs</div>'
+            + '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+            + '</div>'
+            + '<div style="display:flex; align-items:center; gap:8px;">'
+            + '<button type="button" class="check-btn' + (allChordsDone ? ' done' : '') + '" data-toggle-chords-all="1">' + (allChordsDone ? '✓' : '') + '</button>'
+            + '<div class="chevron" data-open="chords" style="cursor:pointer;">›</div>'
+            + '</div>'
+            + '</div>';
+        }
+        state.routines.forEach(function (rt) {
+          if (rt.onlyDate && rt.onlyDate !== tk) return;
+          var isDone = rt.doneDates && rt.doneDates[tk];
+          html += '<div class="card">'
+            + '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">'
+            + '<div style="flex:1; cursor:pointer;" data-open-rt="' + esc(rt.id) + '"><div class="row-title">' + esc(rt.title) + '</div><div class="row-sub">' + esc(rt.freq || 'Every day') + ' · ' + esc(rt.min || 10) + ' min' + (rt.note ? ' · ' + esc(rt.note) : '') + '</div></div>'
+            + '<div style="display:flex; align-items:center; gap:8px;">'
+            + '<button type="button" class="check-btn' + (isDone ? ' done' : '') + '" data-toggle-rt="' + esc(rt.id) + '">' + (isDone ? '✓' : '') + '</button>'
+            + '<div class="chevron" data-open-rt="' + esc(rt.id) + '" style="cursor:pointer;">›</div>'
+            + '</div>'
+            + '</div>'
+            + '<div class="pair-log-row">'
+            + '<input type="number" placeholder="BPM" id="rtbpm-' + esc(rt.id) + '" value="' + (function(){ var lg = (state.routineLogs[rt.id] || []).find(function(x){ return x.date === tk; }); return (lg && lg.bpm) ? lg.bpm : ''; })() + '">'
+            + '<input type="number" placeholder="Reps" id="rtreps-' + esc(rt.id) + '">'
+            + '<input type="text" placeholder="Note" id="rtnote-' + esc(rt.id) + '">'
+            + '<button type="button" class="btn-sm btn-primary" data-rt-log="' + esc(rt.id) + '">Save</button>'
+            + '</div>'
+            + '</div>';
+        });
+        list.innerHTML = html || '<div class="card"><div class="row-sub">No visible routine blocks yet.</div></div>';
+        list.querySelectorAll('[data-open]').forEach(function (el) { el.addEventListener('click', function () { showView(this.getAttribute('data-open')); }); });
+        list.querySelectorAll('[data-open-rt]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            openRoutineId = this.getAttribute('data-open-rt');
+            var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+            if (rt) {
+              if (rtvTimer) { clearInterval(rtvTimer); rtvTimer = null; }
+              rtvSec = (Number(rt.min) || 10) * 60;
+              showView('routine');
+            }
+          });
+        });
+        list.querySelectorAll('[data-toggle-stretch]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var cur = Boolean(state.stretchLogs[tk] && state.stretchLogs[tk].done);
+            if (!cur) {
+              state.stretchLogs[tk] = { done: true, min: (state.stretchLogs[tk] && state.stretchLogs[tk].min) ? state.stretchLogs[tk].min : 5 };
+              state.practiceLog[tk] = (state.practiceLog[tk] || 0) + 5;
+            } else {
+              state.stretchLogs[tk] = { done: false, min: 0 };
+              state.practiceLog[tk] = Math.max(0, (state.practiceLog[tk] || 0) - 5);
+            }
+            saveState(); renderToday();
+          });
+        });
+        list.querySelectorAll('[data-toggle-chords-all]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var dIdx = state.selectedDayIdx, pairs = state.chordDays[dIdx] || [];
+            if (!pairs.length) return;
+            var allDone = pairs.every(function (ps) { var pr = pairParts(ps); return Boolean(state.pairDone[canonicalKey(pr[0], pr[1])]); });
+            var targetVal = !allDone;
+            pairs.forEach(function (ps) { var pr = pairParts(ps); state.pairDone[canonicalKey(pr[0], pr[1])] = targetVal; });
+            saveState(); renderToday();
+          });
+        });
+        list.querySelectorAll('[data-toggle-rt]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var id = this.getAttribute('data-toggle-rt'), rt = state.routines.find(function (x) { return x.id === id; });
+            if (rt) {
+              rt.doneDates = rt.doneDates || {};
+              var nowDone = !rt.doneDates[tk];
+              rt.doneDates[tk] = nowDone;
+              var mins = Number(rt.min) || 10;
+              if (nowDone) {
+                state.practiceLog[tk] = (state.practiceLog[tk] || 0) + mins;
+              } else {
+                state.practiceLog[tk] = Math.max(0, (state.practiceLog[tk] || 0) - mins);
+              }
+              saveState();
+              renderToday();
+            }
+          });
+        });
+        list.querySelectorAll('[data-rt-log]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = this.getAttribute('data-rt-log');
+            var rt = state.routines.find(function (x) { return x.id === id; });
+            if (!rt) return;
+            var bpmEl = document.getElementById('rtbpm-' + id);
+            var repsEl = document.getElementById('rtreps-' + id);
+            var noteEl = document.getElementById('rtnote-' + id);
+            var bpm = bpmEl ? (Number(bpmEl.value) || 0) : 0;
+            var reps = repsEl ? (Number(repsEl.value) || 0) : 0;
+            var note = noteEl ? noteEl.value.trim() : '';
+            if (!bpm && !reps && !note) return toast('Enter BPM, reps, or note.');
+            if (!state.routineLogs[id]) state.routineLogs[id] = [];
+            var mins = Number(rt.min) || 10;
+            var existingRtIdx = state.routineLogs[id].findIndex(function (x) { return x.date === tk; });
+            if (existingRtIdx !== -1) {
+              state.routineLogs[id][existingRtIdx].bpm = bpm || null;
+              state.routineLogs[id][existingRtIdx].reps = reps || null;
+              state.routineLogs[id][existingRtIdx].note = note;
+              rt.doneDates = rt.doneDates || {};
+              rt.doneDates[tk] = true;
+              var targetHit = false;
+              var linked1 = bpm > 0 ? findLinkedChapter(rt) : null;
+              if (linked1 && linked1.ch) {
+                var lch = linked1.ch;
+                lch.bpm = bpm;
+                lch.logs = Array.isArray(lch.logs) ? lch.logs : [];
+                var chEx1 = lch.logs.findIndex(function (x) { return x.date === tk; });
+                if (chEx1 !== -1) { lch.logs[chEx1].bpm = bpm; if (reps) lch.logs[chEx1].reps = reps; if (note) lch.logs[chEx1].note = note; }
+                else { lch.logs.unshift({ id: uid('chlog'), date: tk, bpm: bpm, reps: reps || null, min: mins, note: note }); }
+                var tgt1 = Number(lch.targetBpm) || 0;
+                if (tgt1 > 0 && bpm >= tgt1) { lch.status = 'done'; targetHit = true; }
+                else if (lch.status !== 'done') { lch.status = 'doing'; }
+              }
+              saveState();
+              renderToday();
+              toast(targetHit ? 'Target reached! Topic marked as Done.' : 'Today\'s log updated.');
+            } else {
+              state.routineLogs[id].unshift({
+                id: uid('rlog'),
+                date: tk,
+                bpm: bpm || null,
+                reps: reps || null,
+                min: mins,
+                note: note
+              });
+              rt.doneDates = rt.doneDates || {};
+              if (!rt.doneDates[tk]) {
+                rt.doneDates[tk] = true;
+                state.practiceLog[tk] = (state.practiceLog[tk] || 0) + mins;
+              }
+              var targetHit2 = false;
+              var linked2 = bpm > 0 ? findLinkedChapter(rt) : null;
+              if (linked2 && linked2.ch) {
+                var lch2 = linked2.ch;
+                lch2.bpm = bpm;
+                lch2.logs = Array.isArray(lch2.logs) ? lch2.logs : [];
+                var chEx2 = lch2.logs.findIndex(function (x) { return x.date === tk; });
+                if (chEx2 !== -1) { lch2.logs[chEx2].bpm = bpm; if (reps) lch2.logs[chEx2].reps = reps; if (note) lch2.logs[chEx2].note = note; }
+                else { lch2.logs.unshift({ id: uid('chlog'), date: tk, bpm: bpm, reps: reps || null, min: mins, note: note }); }
+                var tgt2 = Number(lch2.targetBpm) || 0;
+                if (tgt2 > 0 && bpm >= tgt2) { lch2.status = 'done'; targetHit2 = true; }
+                else if (lch2.status !== 'done') { lch2.status = 'doing'; }
+              }
+              saveState();
+              renderToday();
+              toast(targetHit2 ? 'Target reached! Topic marked as Done.' : 'Log saved.');
+            }
+          });
+        });
+        var hb = document.getElementById('hidden-builtins-box'), hBtns = document.getElementById('hidden-builtins-btns'), hbHtml = '';
+        if (state.hiddenBuiltins.stretch) hbHtml += '<button type="button" class="btn-sm" id="restore-stretch">Restore Stretching</button>';
+        if (state.hiddenBuiltins.chords) hbHtml += '<button type="button" class="btn-sm" id="restore-chords">Restore Chord Changes</button>';
+        if (hbHtml) {
+          hb.style.display = 'block'; hBtns.innerHTML = hbHtml;
+          var rs = document.getElementById('restore-stretch'); if (rs) rs.onclick = function () { state.hiddenBuiltins.stretch = false; saveState(); renderToday(); };
+          var rc = document.getElementById('restore-chords'); if (rc) rc.onclick = function () { state.hiddenBuiltins.chords = false; saveState(); renderToday(); };
+        } else hb.style.display = 'none';
+        renderRemoveRoutineList();
+      }
+      function renderRemoveRoutineList() {
+        var box = document.getElementById('remove-routine-list'); if (!box) return;
+        var items = [];
+        if (!state.hiddenBuiltins.stretch) items.push({ id: 'stretch', title: 'Stretching' });
+        if (!state.hiddenBuiltins.chords) items.push({ id: 'chords', title: 'Chord Changes' });
+        state.routines.forEach(function (rt) { items.push({ id: rt.id, title: rt.title }); });
+        var html = '';
+        items.forEach(function (it) {
+          html += '<div style="padding:8px 0; border-bottom:1px solid var(--border);"><div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>' + esc(it.title) + '</span><button type="button" class="btn-sm btn-danger" data-req-rm="' + esc(it.id) + '">Remove</button></div>';
+          if (confirmRemoveRoutineId === it.id) html += '<div class="inline-confirm">Are you sure? <button type="button" class="btn-sm btn-danger" data-ok-rm="' + esc(it.id) + '">Remove</button><button type="button" class="btn-sm" data-no-rm="1">Cancel</button></div>';
+          html += '</div>';
+        });
+        box.innerHTML = html || '<div class="row-sub">No blocks to remove.</div>';
+        box.querySelectorAll('[data-req-rm]').forEach(function (b) { b.onclick = function () { confirmRemoveRoutineId = this.getAttribute('data-req-rm'); renderRemoveRoutineList(); }; });
+        box.querySelectorAll('[data-no-rm]').forEach(function (b) { b.onclick = function () { confirmRemoveRoutineId = null; renderRemoveRoutineList(); }; });
+        box.querySelectorAll('[data-ok-rm]').forEach(function (b) {
+          b.onclick = function () {
+            var id = this.getAttribute('data-ok-rm'); confirmRemoveRoutineId = null;
+            if (id === 'stretch') state.hiddenBuiltins.stretch = true;
+            else if (id === 'chords') state.hiddenBuiltins.chords = true;
+            else state.routines = state.routines.filter(function (x) { return x.id !== id; });
+            saveState(); renderToday(); toast('Routine block removed.');
+          };
+        });
+      }
+
+      var stretchSec = 300, stretchTimer = null;
+      function renderStretch() {
+        document.getElementById('stretch-timer').textContent = fmtTime(stretchSec);
+        document.getElementById('btn-stretch-start').textContent = stretchTimer ? 'Pause' : 'Start';
+        var box = document.getElementById('stretch-steps');
+        if (box) box.innerHTML = '';
+      }
+
+
+      function findLinkedChapter(rt) {
+        if (!rt) return null;
+        if (rt.bookId && rt.chapterId) {
+          var lb = state.books.find(function (x) { return x.id === rt.bookId; });
+          if (lb && Array.isArray(lb.chapters)) {
+            var lch = lb.chapters.find(function (x) { return x.id === rt.chapterId; });
+            if (lch) return { book: lb, ch: lch };
+          }
+        }
+        // Fallback: match by title "Book Title — Topic Title"
+        var rtTitle = String(rt.title || '').trim();
+        for (var i = 0; i < state.books.length; i++) {
+          var b = state.books[i];
+          if (!Array.isArray(b.chapters)) continue;
+          for (var j = 0; j < b.chapters.length; j++) {
+            var c = b.chapters[j];
+            if (rtTitle === (b.title + ' — ' + c.title) || rtTitle === (b.title + ' - ' + c.title)) {
+              rt.bookId = b.id;
+              rt.chapterId = c.id;
+              return { book: b, ch: c };
+            }
+          }
+        }
+        return null;
+      }
+
+      var openRoutineId = null, rtvSec = 600, rtvTimer = null;
+      function renderRoutineView() {
+        var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+        if (!rt) { showView('today'); return; }
+        var tk = todayStr();
+        var isDone = Boolean(rt.doneDates && rt.doneDates[tk]);
+        document.getElementById('rtv-title').textContent = rt.title;
+        document.getElementById('rtv-sub').textContent = (rt.freq || 'Every day') + ' · ' + (Number(rt.min) || 10) + ' min' + (rt.note ? ' · ' + rt.note : '');
+        document.getElementById('rtv-timer').textContent = fmtTime(rtvSec);
+        document.getElementById('btn-rtv-start').textContent = rtvTimer ? 'Pause' : 'Start';
+        var dm = document.getElementById('btn-rtv-metro');
+        if (dm) { dm.textContent = '♪ ' + state.metro.bpm; dm.classList.toggle('on', metroRunning); }
+        var db = document.getElementById('btn-rtv-done');
+        if (db) {
+          db.textContent = isDone ? '✓ Done' : 'Mark Done';
+          db.classList.toggle('btn-primary', isDone);
+        }
+        var lg = (state.routineLogs[rt.id] || []).find(function (x) { return x.date === tk; });
+        document.getElementById('rtv-bpm').value = (lg && lg.bpm) ? lg.bpm : '';
+      }
+
+      var chordSec = 120, chordTimer = null, showDiagrams = false, confirmRemovePairKey = null;
+      function renderChordSvg(name) {
+        var s = CHORD_SHAPES[name]; if (!s) return '<div class="row-sub" style="padding:18px 0;">No diagram</div>';
+        var strings = ['E', 'A', 'D', 'G', 'B', 'e'], out = '<svg viewBox="0 0 120 116" width="112" height="108" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="22" x2="100" y2="22" stroke="#e8e0d4" stroke-width="3"/>';
+        for (var f = 1; f <= 4; f++) out += '<line x1="20" y1="' + (22 + f * 18) + '" x2="100" y2="' + (22 + f * 18) + '" stroke="#4a4037" stroke-width="1"/>';
+        for (var i = 0; i < 6; i++) {
+          var x = 20 + i * 16, fr = s.f[i];
+          out += '<line x1="' + x + '" y1="22" x2="' + x + '" y2="94" stroke="#8a7e72" stroke-width="1.2"/><text x="' + x + '" y="108" text-anchor="middle" fill="#9b8f82" font-size="9">' + strings[i] + '</text>';
+          if (fr === -1) out += '<text x="' + x + '" y="14" text-anchor="middle" fill="#d96b5a" font-size="11" font-weight="700">×</text>';
+          else if (fr === 0) out += '<circle cx="' + x + '" cy="11" r="3.5" fill="none" stroke="#e8e0d4" stroke-width="1.3"/>';
+          else {
+            var cy = 22 + (fr - 0.5) * 18;
+            out += '<circle cx="' + x + '" cy="' + cy + '" r="6" fill="#d99b43"/>';
+            if (s.g[i]) out += '<text x="' + x + '" y="' + (cy + 3) + '" text-anchor="middle" fill="#16110c" font-size="8" font-weight="700">' + s.g[i] + '</text>';
+          }
+        }
+        return out + '</svg>';
+      }
+      function renderChords() {
+        var wd = todayWeekdayIdx(), dIdx = state.selectedDayIdx, daysEl = document.getElementById('chord-days'), dHtml = '';
+        for (var i = 0; i < 7; i++) dHtml += '<button type="button" class="day-btn' + (i === dIdx ? ' active' : '') + (i === wd ? ' is-today' : '') + '" data-day="' + i + '"><span>' + DAYS[i].k + '</span><span class="day-dot"></span></button>';
+        daysEl.innerHTML = dHtml;
+        daysEl.querySelectorAll('[data-day]').forEach(function (b) {
+          b.onclick = function () {
+            state.selectedDayIdx = Number(this.getAttribute('data-day'));
+            var list = state.chordDays[state.selectedDayIdx] || [];
+            state.activePair = list[0] || ''; chordSec = 120;
+            if (chordTimer) { clearInterval(chordTimer); chordTimer = null; }
+            saveState(); renderChords();
+          };
+        });
+        var pairs = state.chordDays[dIdx] || [];
+        if (pairs.length && pairs.indexOf(state.activePair) === -1) state.activePair = pairs[0];
+        var doneCnt = 0; pairs.forEach(function (ps) { var pr = pairParts(ps); if (state.pairDone[canonicalKey(pr[0], pr[1])]) doneCnt++; });
+        document.getElementById('chord-day-info').textContent = DAYS[dIdx].n + ' · ' + (pairs.length * 2) + ' min · ' + doneCnt + '/' + pairs.length + ' pairs';
+        document.getElementById('active-pair-label').textContent = state.activePair ? state.activePair.replace('-', ' — ') : 'No pair';
+        document.getElementById('chord-timer').textContent = fmtTime(chordSec);
+        document.getElementById('btn-chord-start').textContent = chordTimer ? 'Pause' : 'Start';
+        document.getElementById('btn-toggle-auto').classList.toggle('on', state.autoNext);
+        document.getElementById('btn-toggle-chord-metro').textContent = '♪ ' + state.metro.bpm;
+        document.getElementById('btn-toggle-chord-metro').classList.toggle('on', metroRunning);
+        document.getElementById('btn-toggle-diagrams').classList.toggle('on', showDiagrams);
+        var diagBox = document.getElementById('chord-diagrams');
+        if (showDiagrams && state.activePair) {
+          var ap = pairParts(state.activePair); diagBox.style.display = 'grid';
+          diagBox.innerHTML = '<div class="chord-box"><div class="chord-name">' + esc(ap[0]) + '</div>' + renderChordSvg(ap[0]) + '</div><div class="chord-box"><div class="chord-name">' + esc(ap[1]) + '</div>' + renderChordSvg(ap[1]) + '</div>';
+        } else diagBox.style.display = 'none';
+
+        var listEl = document.getElementById('chord-pairs-list'), pHtml = '';
+        pairs.forEach(function (ps, p) {
+          var pp = pairParts(ps), cKey = canonicalKey(pp[0], pp[1]), isDone = Boolean(state.pairDone[cKey]), isSel = ps === state.activePair;
+          pHtml += '<div class="pair-card' + (isSel ? ' active' : '') + '"><div class="pair-top"><div class="pair-left"><button type="button" class="check-btn' + (isDone ? ' done' : '') + '" data-p-done="' + esc(cKey) + '">' + (isDone ? '✓' : '') + '</button><span class="pair-title" data-p-sel="' + esc(ps) + '">' + esc(pp[0] + ' — ' + pp[1]) + '</span></div><button type="button" class="btn-sm btn-danger" data-p-req="' + esc(ps) + '">Remove</button></div>';
+          if (confirmRemovePairKey === ps) pHtml += '<div class="inline-confirm">Are you sure? <button type="button" class="btn-sm btn-danger" data-p-ok="' + esc(ps) + '">Remove</button><button type="button" class="btn-sm" data-p-no="1">Cancel</button></div>';
+          pHtml += '<div class="pair-log-row"><input type="number" placeholder="BPM" id="lbpm-' + p + '" value="' + state.metro.bpm + '"><input type="number" placeholder="Reps" id="lchg-' + p + '"><select id="lcln-' + p + '"><option value="1">Clean</option><option value="0">Rough</option></select><button type="button" class="btn-sm btn-primary" data-p-log="' + p + '" data-p-str="' + esc(ps) + '">Save</button></div></div>';
+        });
+        listEl.innerHTML = pHtml || '<div class="card"><div class="row-sub">No pairs for this day.</div></div>';
+        listEl.querySelectorAll('[data-p-done]').forEach(function (b) { b.onclick = function () { var k = this.getAttribute('data-p-done'); state.pairDone[k] = !state.pairDone[k]; saveState(); renderChords(); }; });
+        listEl.querySelectorAll('[data-p-sel]').forEach(function (b) { b.onclick = function () { state.activePair = this.getAttribute('data-p-sel'); chordSec = 120; saveState(); renderChords(); }; });
+        listEl.querySelectorAll('[data-p-req]').forEach(function (b) { b.onclick = function () { confirmRemovePairKey = this.getAttribute('data-p-req'); renderChords(); }; });
+        listEl.querySelectorAll('[data-p-no]').forEach(function (b) { b.onclick = function () { confirmRemovePairKey = null; renderChords(); }; });
+        listEl.querySelectorAll('[data-p-ok]').forEach(function (b) {
+          b.onclick = function () {
+            var ps = this.getAttribute('data-p-ok'); state.chordDays[dIdx] = state.chordDays[dIdx].filter(function (x) { return x !== ps; });
+            confirmRemovePairKey = null; saveState(); renderChords(); toast('Pair removed.');
+          };
+        });
+        listEl.querySelectorAll('[data-p-log]').forEach(function (b) {
+          b.onclick = function () {
+            var idx = this.getAttribute('data-p-log'), ps = this.getAttribute('data-p-str'), pr = pairParts(ps);
+            var bpm = Number(document.getElementById('lbpm-' + idx).value) || 0, chg = Number(document.getElementById('lchg-' + idx).value) || 0, cln = document.getElementById('lcln-' + idx).value === '1';
+            if (!bpm && !chg) return toast('Enter BPM or changes count.');
+            var tk = todayStr(), ck = canonicalKey(pr[0], pr[1]);
+            var existingIdx = state.transitionLogs.findIndex(function (x) { return x.date === tk && x.pairKey === ck && !x.isSample; });
+            if (existingIdx !== -1) {
+              state.transitionLogs[existingIdx].bpm = bpm || null;
+              state.transitionLogs[existingIdx].changes = chg || null;
+              state.transitionLogs[existingIdx].clean = cln;
+              state.pairDone[ck] = true;
+              saveState(); renderChords(); toast('Today\'s log updated.');
+            } else {
+              state.transitionLogs.unshift({ id: uid('log'), date: tk, pairKey: ck, a: pr[0], b: pr[1], bpm: bpm || null, changes: chg || null, clean: cln });
+              state.pairDone[ck] = true;
+              state.practiceLog[tk] = (state.practiceLog[tk] || 0) + 2;
+              saveState(); renderChords(); toast('Log saved (+2 min).');
+            }
+          };
+        });
+      }
+
+      var editingBookId = null, editingTopicId = null, confirmRemoveBookId = null, expandedBookId = null, openBookId = null, activeBlobUrl = null, pmSec = 900, pmTimer = null;
+      var CH_STATUS_LABELS = { todo: 'Not started', doing: 'Practicing', done: 'Done' };
+      var CH_STATUS_NEXT = { todo: 'doing', doing: 'done', done: 'todo' };
+
+      function renderBooks() {
+        var box = document.getElementById('books-list'), html = '';
+        state.books.forEach(function (b) {
+          b.chapters = Array.isArray(b.chapters) ? b.chapters : [];
+          var doneCh = b.chapters.filter(function (c) { return c.status === 'done'; }).length;
+          var doingCh = b.chapters.filter(function (c) { return c.status === 'doing'; }).length;
+          var pct = b.chapters.length ? Math.round((doneCh / b.chapters.length) * 100) : (b.totalPages > 0 ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0);
+          var isExp = expandedBookId === b.id;
+
+          html += '<div class="card">'
+            + '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">'
+            + '<div style="flex:1;">'
+            + '<div class="row-title">' + esc(b.title) + (b.hasPdf ? '<span class="badge ok">PDF</span>' : '') + '</div>'
+            + '<div class="row-sub">p. ' + (b.currentPage || 1) + (b.totalPages ? ' / ' + b.totalPages : '') + ' · ' + (b.dailyMin || 15) + ' min/day'
+            + (b.chapters.length ? ' · ' + doneCh + '/' + b.chapters.length + ' topics done' + (doingCh ? ' · ' + doingCh + ' active' : '') : '')
+            + (b.note ? ' · ' + esc(b.note) : '') + '</div>'
+            + '</div>'
+            + '</div>'
+            + ((b.totalPages || b.chapters.length) ? '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' : '')
+            + '<div class="btn-row" style="margin-top:10px;">'
+            + '<button type="button" class="btn-primary btn-sm" data-bk-open="' + esc(b.id) + '">' + (b.hasPdf ? 'Open PDF' : 'Practice') + '</button>'
+            + '<button type="button" class="btn-sm" data-bk-topics="' + esc(b.id) + '">Topics (' + b.chapters.length + ')</button>'
+            + '<button type="button" class="btn-sm" data-bk-edit="' + esc(b.id) + '">Edit</button>'
+            + '<button type="button" class="btn-sm btn-danger" data-bk-req="' + esc(b.id) + '">Remove</button>'
+            + '</div>';
+
+          if (confirmRemoveBookId === b.id) {
+            html += '<div class="inline-confirm">Are you sure? <button type="button" class="btn-sm btn-danger" data-bk-ok="' + esc(b.id) + '">Remove</button><button type="button" class="btn-sm" data-bk-no="1">Cancel</button></div>';
+          }
+
+          if (false) {
+            html += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">';
+            if (b.chapters.length) {
+              b.chapters.forEach(function (ch) {
+                var st = ch.status || 'todo';
+                var stColor = st === 'done' ? 'background:var(--ok-soft); border-color:var(--ok); color:#9ad1a6;' : (st === 'doing' ? 'background:var(--accent-soft); border-color:var(--accent); color:var(--accent);' : 'color:var(--muted);');
+                html += '<div style="padding:10px; margin-bottom:8px; background:#14110e; border:1px solid var(--border); border-radius:10px;">'
+                  + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'
+                  + '<div style="flex:1; min-width:0;">'
+                  + '<div style="font-weight:600; font-size:14px;">' + esc(ch.title) + (ch.pages ? ' <span class="row-sub">p. ' + esc(ch.pages) + '</span>' : '') + '</div>'
+                  + '<div class="row-sub">' + (ch.bpm ? ch.bpm + ' BPM' : '') + (ch.targetBpm ? ' / target ' + ch.targetBpm + ' BPM' : '') + (ch.note ? (ch.bpm || ch.targetBpm ? ' · ' : '') + esc(ch.note) : '') + '</div>'
+                  + '</div>'
+                  + '<button type="button" class="btn-sm" style="' + stColor + '" data-ch-status="' + esc(b.id) + '|' + esc(ch.id) + '">' + CH_STATUS_LABELS[st] + '</button>'
+                  + '</div>'
+                  + '<div class="btn-row" style="margin-top:8px;">'
+                  + '<button type="button" class="btn-sm" data-ch-today="' + esc(b.id) + '|' + esc(ch.id) + '">+ Send to Today</button>'
+                  + '<button type="button" class="btn-sm btn-danger" data-ch-del="' + esc(b.id) + '|' + esc(ch.id) + '">Remove</button>'
+                  + '</div>'
+                  + '</div>';
+              });
+            } else {
+              html += '<div class="row-sub" style="margin-bottom:8px;">No chapters or topics yet.</div>';
+            }
+            html += '<div style="background:#14110e; border:1px dashed var(--border); border-radius:10px; padding:10px; margin-top:6px;">'
+              + '<div class="form-group" style="margin-bottom:6px;"><input type="text" id="ch-title-' + esc(b.id) + '" placeholder="Topic / Chapter name (e.g. Alternating Bass)"></div>'
+              + '<div class="form-row" style="margin-bottom:6px;">'
+              + '<input type="text" id="ch-pages-' + esc(b.id) + '" placeholder="Pages (e.g. 12-15)">'
+              + '<input type="number" id="ch-bpm-' + esc(b.id) + '" placeholder="Target BPM (opt.)">'
+              + '</div>'
+              + '<div class="form-group" style="margin-bottom:6px;"><input type="text" id="ch-note-' + esc(b.id) + '" placeholder="Note (optional)"></div>'
+              + '<button type="button" class="btn-primary btn-sm" style="width:100%;" data-ch-add="' + esc(b.id) + '">+ Add topic</button>'
+              + '</div></div>';
+          }
+          html += '</div>';
+        });
+        box.innerHTML = html || '<div class="card"><div class="row-sub">No method books added yet.</div></div>';
+
+        box.querySelectorAll('[data-bk-open]').forEach(function (b) { b.onclick = function () { openPdfModal(this.getAttribute('data-bk-open')); }; });
+        box.querySelectorAll('[data-bk-topics]').forEach(function (b) {
+          b.onclick = function () {
+            expandedBookId = this.getAttribute('data-bk-topics');
+            var form = document.getElementById('bt-add-form');
+            if (form) form.style.display = 'none';
+            showView('book-topics');
+          };
+        });
+        box.querySelectorAll('[data-bk-edit]').forEach(function (b) {
+          b.onclick = function () {
+            var id = this.getAttribute('data-bk-edit'), found = state.books.find(function (x) { return x.id === id; }); if (!found) return;
+            editingBookId = id; document.getElementById('bk-title').value = found.title; document.getElementById('bk-total').value = found.totalPages || '';
+            document.getElementById('bk-page').value = found.currentPage || 1; document.getElementById('bk-min').value = found.dailyMin || 15;
+            document.getElementById('bk-note').value = found.note || ''; document.getElementById('book-form').style.display = 'block';
+          };
+        });
+        box.querySelectorAll('[data-bk-req]').forEach(function (b) { b.onclick = function () { confirmRemoveBookId = this.getAttribute('data-bk-req'); renderBooks(); }; });
+        box.querySelectorAll('[data-bk-no]').forEach(function (b) { b.onclick = function () { confirmRemoveBookId = null; renderBooks(); }; });
+        box.querySelectorAll('[data-bk-ok]').forEach(function (b) {
+          b.onclick = function () {
+            var id = this.getAttribute('data-bk-ok'); state.books = state.books.filter(function (x) { return x.id !== id; });
+            delPdf(id); confirmRemoveBookId = null; if (expandedBookId === id) expandedBookId = null; saveState(); renderBooks(); toast('Book removed.');
+          };
+        });
+        box.querySelectorAll('[data-ch-add]').forEach(function (b) {
+          b.onclick = function () {
+            var bid = this.getAttribute('data-ch-add');
+            var book = state.books.find(function (x) { return x.id === bid; });
+            if (!book) return;
+            var t = document.getElementById('ch-title-' + bid).value.trim();
+            if (!t) return toast('Enter topic name.');
+            var pg = document.getElementById('ch-pages-' + bid).value.trim();
+            var tbpm = Number(document.getElementById('ch-bpm-' + bid).value) || null;
+            var nt = document.getElementById('ch-note-' + bid).value.trim();
+            book.chapters = Array.isArray(book.chapters) ? book.chapters : [];
+            book.chapters.push({ id: uid('ch'), title: t, pages: pg, targetBpm: tbpm, bpm: null, note: nt, status: 'todo' });
+            saveState(); renderBooks(); toast('Topic added.');
+          };
+        });
+        box.querySelectorAll('[data-ch-status]').forEach(function (b) {
+          b.onclick = function () {
+            var parts = this.getAttribute('data-ch-status').split('|');
+            var book = state.books.find(function (x) { return x.id === parts[0]; });
+            if (!book) return;
+            var ch = (book.chapters || []).find(function (x) { return x.id === parts[1]; });
+            if (!ch) return;
+            ch.status = CH_STATUS_NEXT[ch.status || 'todo'] || 'todo';
+            saveState(); renderBooks();
+          };
+        });
+        box.querySelectorAll('[data-ch-del]').forEach(function (b) {
+          b.onclick = function () {
+            var parts = this.getAttribute('data-ch-del').split('|');
+            var book = state.books.find(function (x) { return x.id === parts[0]; });
+            if (!book) return;
+            book.chapters = (book.chapters || []).filter(function (x) { return x.id !== parts[1]; });
+            saveState(); renderBooks(); toast('Topic removed.');
+          };
+        });
+        box.querySelectorAll('[data-ch-today]').forEach(function (b) {
+          b.onclick = function () {
+            var parts = this.getAttribute('data-ch-today').split('|');
+            var book = state.books.find(function (x) { return x.id === parts[0]; });
+            if (!book) return;
+            var ch = (book.chapters || []).find(function (x) { return x.id === parts[1]; });
+            if (!ch) return;
+            var rTitle = book.title + ' — ' + ch.title;
+            var tk = todayStr();
+            var exists = state.routines.some(function (r) { return r.title === rTitle && (!r.onlyDate || r.onlyDate === tk); });
+            if (exists) return toast('Already in Today.');
+            state.routines.push({
+              id: uid('rt'),
+              title: rTitle,
+              min: Number(book.dailyMin) || 15,
+              freq: 'Today only',
+              onlyDate: tk,
+              bookId: book.id,
+              chapterId: ch.id,
+              note: (ch.pages ? 'p. ' + ch.pages : '') + (ch.targetBpm ? (ch.pages ? ' · ' : '') + 'Target ' + ch.targetBpm + ' BPM' : ''),
+              doneDates: {}
+            });
+            ch.status = 'doing';
+            saveState(); renderBooks(); toast('Sent to Today.');
+          };
+        });
+      }
+      function renderBookTopics() {
+        var book = state.books.find(function (x) { return x.id === expandedBookId; });
+        if (!book) { showView('books'); return; }
+        book.chapters = Array.isArray(book.chapters) ? book.chapters : [];
+        var doneCh = book.chapters.filter(function (c) { return c.status === 'done'; }).length;
+        var doingCh = book.chapters.filter(function (c) { return c.status === 'doing'; }).length;
+        document.getElementById('bt-page-title').textContent = book.title;
+        document.getElementById('bt-book-sub').textContent = book.chapters.length + ' topics · ' + doneCh + ' done' + (doingCh ? ' · ' + doingCh + ' practicing' : '');
+
+        var list = document.getElementById('bt-list'), html = '';
+        book.chapters.forEach(function (ch) {
+          var st = ch.status || 'todo';
+          var stColor = st === 'done' ? 'background:var(--ok-soft); border-color:var(--ok); color:#9ad1a6;' : (st === 'doing' ? 'background:var(--accent-soft); border-color:var(--accent); color:var(--accent);' : 'color:var(--muted);');
+          html += '<div class="card">'
+            + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'
+            + '<div style="flex:1; min-width:0;">'
+            + '<div class="row-title">' + esc(ch.title) + (ch.pages ? ' <span class="row-sub">p. ' + esc(ch.pages) + '</span>' : '') + '</div>'
+            + '<div class="row-sub">' + (ch.bpm ? ch.bpm + ' BPM' : '') + (ch.targetBpm ? (ch.bpm ? ' / Target ' : 'Target ') + ch.targetBpm + ' BPM' : '') + (ch.note ? ((ch.bpm || ch.targetBpm) ? ' · ' : '') + esc(ch.note) : '') + '</div>'
+            + '</div>'
+            + '<button type="button" class="btn-sm" style="' + stColor + '" data-bt-status="' + esc(ch.id) + '">' + CH_STATUS_LABELS[st] + '</button>'
+            + '</div>'
+            + '<div class="btn-row" style="margin-top:10px;">'
+            + '<button type="button" class="btn-sm" data-bt-today="' + esc(ch.id) + '">+ Send to Today</button>'
+            + '<button type="button" class="btn-sm" data-bt-edit="' + esc(ch.id) + '">Edit</button>'
+            + '<button type="button" class="btn-sm btn-danger" data-bt-del="' + esc(ch.id) + '">Remove</button>'
+            + '</div>'
+            + '</div>';
+        });
+        list.innerHTML = html || '<div class="card"><div class="row-sub">No topics added yet. Tap <strong>+ Add topic</strong> above to start.</div></div>';
+
+        list.querySelectorAll('[data-bt-status]').forEach(function (b) {
+          b.onclick = function () {
+            var ch = book.chapters.find(function (x) { return x.id === this.getAttribute('data-bt-status'); }, this);
+            if (!ch) return;
+            ch.status = CH_STATUS_NEXT[ch.status || 'todo'] || 'todo';
+            saveState(); renderBookTopics();
+          };
+        });
+        list.querySelectorAll('[data-bt-edit]').forEach(function (b) {
+          b.onclick = function () {
+            var cid = this.getAttribute('data-bt-edit');
+            var ch = book.chapters.find(function (x) { return x.id === cid; });
+            if (!ch) return;
+            editingTopicId = cid;
+            document.getElementById('bt-title').value = ch.title || '';
+            document.getElementById('bt-pages').value = ch.pages || '';
+            document.getElementById('bt-bpm').value = ch.targetBpm || '';
+            document.getElementById('bt-note').value = ch.note || '';
+            document.getElementById('btn-bt-save').textContent = 'Save';
+            var form = document.getElementById('bt-add-form');
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          };
+        });
+        list.querySelectorAll('[data-bt-del]').forEach(function (b) {
+          b.onclick = function () {
+            if (!window.confirm('Are you sure you want to delete this topic?')) return;
+            var cid = this.getAttribute('data-bt-del');
+            if (editingTopicId === cid) {
+              editingTopicId = null;
+              document.getElementById('bt-add-form').style.display = 'none';
+            }
+            book.chapters = book.chapters.filter(function (x) { return x.id !== cid; });
+            saveState(); renderBookTopics(); toast('Topic removed.');
+          };
+        });
+        list.querySelectorAll('[data-bt-today]').forEach(function (b) {
+          b.onclick = function () {
+            var ch = book.chapters.find(function (x) { return x.id === this.getAttribute('data-bt-today'); }, this);
+            if (!ch) return;
+            var rTitle = book.title + ' — ' + ch.title;
+            var tk = todayStr();
+            var exists = state.routines.some(function (r) { return r.title === rTitle && (!r.onlyDate || r.onlyDate === tk); });
+            if (exists) return toast('Already in Today.');
+            state.routines.push({
+              id: uid('rt'),
+              title: rTitle,
+              min: Number(book.dailyMin) || 15,
+              freq: 'Today only',
+              onlyDate: tk,
+              bookId: book.id,
+              chapterId: ch.id,
+              note: (ch.pages ? 'p. ' + ch.pages : '') + (ch.targetBpm ? (ch.pages ? ' · ' : '') + 'Target ' + ch.targetBpm + ' BPM' : ''),
+              doneDates: {}
+            });
+            ch.status = 'doing';
+            saveState(); renderBookTopics(); toast('Sent to Today.');
+          };
+        });
+      }
+
+      function openPdfModal(bookId) {
+        var b = state.books.find(function (x) { return x.id === bookId; }); if (!b) return;
+        openBookId = bookId; pmSec = (b.dailyMin || 15) * 60;
+        document.getElementById('pm-title').textContent = b.title;
+        document.getElementById('pm-page').textContent = 'p. ' + (b.currentPage || 1) + (b.totalPages ? ' / ' + b.totalPages : '');
+        document.getElementById('pm-timer').textContent = fmtTime(pmSec);
+        document.getElementById('pm-tstart').textContent = 'Start';
+        document.getElementById('pm-metro').textContent = '♪ ' + state.metro.bpm;
+        document.getElementById('pdf-modal').classList.add('open');
+        var frame = document.getElementById('pm-frame'), empty = document.getElementById('pm-empty'), newtab = document.getElementById('pm-newtab');
+        if (activeBlobUrl) { try { URL.revokeObjectURL(activeBlobUrl); } catch (e) {} activeBlobUrl = null; }
+        if (b.hasPdf) {
+          getPdf(b.id).then(function (blob) {
+            if (!blob) { frame.style.display = 'none'; newtab.style.display = 'none'; empty.style.display = 'block'; return; }
+            activeBlobUrl = URL.createObjectURL(blob); frame.src = activeBlobUrl + '#page=' + (b.currentPage || 1);
+            frame.style.display = 'block'; empty.style.display = 'none'; newtab.href = activeBlobUrl; newtab.style.display = 'inline-block';
+          });
+        } else { frame.style.display = 'none'; newtab.style.display = 'none'; empty.style.display = 'block'; }
+      }
+
+      var editingGoalId = null, confirmRemoveGoalId = null;
+      function renderGoals() {
+        var box = document.getElementById('goals-list'), html = '';
+        state.goals.forEach(function (g) {
+          html += '<div class="card"><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><div style="display:flex; align-items:center; gap:10px;"><button type="button" class="check-btn' + (g.done ? ' done' : '') + '" data-g-toggle="' + esc(g.id) + '">' + (g.done ? '✓' : '') + '</button><div class="row-title">' + esc(g.title) + '</div></div><span style="font-size:13px; color:' + (g.done ? '#9ad1a6' : 'var(--muted)') + ';">' + (g.done ? 'Done' : 'Active') + '</span></div>';
+          html += '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-sm" data-g-edit="' + esc(g.id) + '">Edit</button><button type="button" class="btn-sm btn-danger" data-g-req="' + esc(g.id) + '">Remove</button></div>';
+          if (confirmRemoveGoalId === g.id) html += '<div class="inline-confirm">Are you sure? <button type="button" class="btn-sm btn-danger" data-g-ok="' + esc(g.id) + '">Remove</button><button type="button" class="btn-sm" data-g-no="1">Cancel</button></div>';
+          html += '</div>';
+        });
+        box.innerHTML = html || '<div class="card"><div class="row-sub">No goals yet.</div></div>';
+        box.querySelectorAll('[data-g-toggle]').forEach(function (b) { b.onclick = function () { var g = state.goals.find(function (x) { return x.id === b.getAttribute('data-g-toggle'); }); if (g) { g.done = !g.done; saveState(); renderGoals(); } }; });
+        box.querySelectorAll('[data-g-edit]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-g-edit'), g = state.goals.find(function (x) { return x.id === id; }); if (g) { editingGoalId = id; document.getElementById('gl-title').value = g.title; document.getElementById('goal-form').style.display = 'block'; } }; });
+        box.querySelectorAll('[data-g-req]').forEach(function (b) { b.onclick = function () { confirmRemoveGoalId = b.getAttribute('data-g-req'); renderGoals(); }; });
+        box.querySelectorAll('[data-g-no]').forEach(function (b) { b.onclick = function () { confirmRemoveGoalId = null; renderGoals(); }; });
+        box.querySelectorAll('[data-g-ok]').forEach(function (b) { b.onclick = function () { state.goals = state.goals.filter(function (x) { return x.id !== b.getAttribute('data-g-ok'); }); confirmRemoveGoalId = null; saveState(); renderGoals(); toast('Goal removed.'); }; });
+      }
+
+      function getMetricVal(log, metric) { return metric === 'changes' ? log.changes : log.bpm; }
+      function calcStreak(doneMap) {
+        var streak = 0, d = todayStr();
+        if (!doneMap[d]) d = addDays(d, -1);
+        while (doneMap[d]) { streak++; d = addDays(d, -1); }
+        return streak;
+      }
+
+      function renderProgressTabs() {
+        var tabs = [];
+        if (!state.hiddenBuiltins.chords || state.transitionLogs.length) tabs.push({ id: 'chords', label: 'Chord Changes' });
+        if (!state.hiddenBuiltins.stretch || Object.keys(state.stretchLogs).length) tabs.push({ id: 'stretch', label: 'Stretching' });
+        state.routines.forEach(function (rt) {
+          if (!rt.bookId) tabs.push({ id: 'rt:' + rt.id, label: rt.title });
+        });
+        var hasAnyTopics = state.books.some(function (bk) { return Array.isArray(bk.chapters) && bk.chapters.length > 0; });
+        if (hasAnyTopics) tabs.push({ id: 'topics', label: 'Method Topics' });
+        if (!tabs.length) tabs.push({ id: 'chords', label: 'Chord Changes' });
+        var cur = state.prog.activeTab;
+        if (!tabs.some(function (t) { return t.id === cur; })) {
+          cur = tabs[0].id;
+          state.prog.activeTab = cur;
+        }
+        var box = document.getElementById('prog-routine-tabs');
+        box.innerHTML = tabs.map(function (t) {
+          return '<button type="button" class="seg-btn' + (t.id === cur ? ' active' : '') + '" data-ptab="' + esc(t.id) + '">' + esc(t.label) + '</button>';
+        }).join('');
+        box.querySelectorAll('[data-ptab]').forEach(function (b) {
+          b.onclick = function () {
+            state.prog.activeTab = this.getAttribute('data-ptab');
+            saveState();
+            renderProgress();
+          };
+        });
+        return cur;
+      }
+
+      function renderProgress() {
+        var activeTab = renderProgressTabs();
+
+        var pChords = document.getElementById('prog-panel-chords');
+        var pStretch = document.getElementById('prog-panel-stretch');
+        var pCustom = document.getElementById('prog-panel-custom');
+        var pTopics = document.getElementById('prog-panel-topics');
+        pChords.style.display = activeTab === 'chords' ? 'block' : 'none';
+        pStretch.style.display = activeTab === 'stretch' ? 'block' : 'none';
+        pCustom.style.display = activeTab.indexOf('rt:') === 0 ? 'block' : 'none';
+        if (pTopics) pTopics.style.display = activeTab === 'topics' ? 'block' : 'none';
+
+        if (activeTab === 'topics') {
+          var bookSel = document.getElementById('pt-book-select');
+          var topicSel = document.getElementById('pt-topic-select');
+          var tMetric = state.prog.customMetric === 'reps' ? 'reps' : 'bpm';
+          document.getElementById('pt-metric-bpm').classList.toggle('active', tMetric === 'bpm');
+          document.getElementById('pt-metric-reps').classList.toggle('active', tMetric === 'reps');
+          var tStep = state.prog.dateStep === 1 ? 1 : 5;
+          document.getElementById('pt-step-select').value = String(tStep);
+
+          var booksWithCh = state.books.filter(function (bk) { return Array.isArray(bk.chapters) && bk.chapters.length > 0; });
+          var selBookId = state.prog.selectedTopicBook || '__all__';
+          if (selBookId !== '__all__' && !booksWithCh.some(function (b) { return b.id === selBookId; })) {
+            selBookId = '__all__';
+          }
+          state.prog.selectedTopicBook = selBookId;
+
+          bookSel.innerHTML = '<option value="__all__"' + (selBookId === '__all__' ? ' selected' : '') + '>All Books</option>'
+            + booksWithCh.map(function (bk) {
+              return '<option value="' + esc(bk.id) + '"' + (bk.id === selBookId ? ' selected' : '') + '>' + esc(bk.title) + '</option>';
+            }).join('');
+          bookSel.onchange = function () {
+            state.prog.selectedTopicBook = this.value;
+            state.prog.selectedTopicId = '__all__';
+            saveState();
+            renderProgress();
+          };
+
+          var candTopics = [];
+          booksWithCh.forEach(function (bk) {
+            if (selBookId !== '__all__' && bk.id !== selBookId) return;
+            (bk.chapters || []).forEach(function (ch) {
+              var logs = Array.isArray(ch.logs) ? ch.logs.slice() : [];
+              if (!logs.length && ch.bpm) logs = [{ id: 'cur', date: todayStr(), bpm: ch.bpm, min: Number(bk.dailyMin) || 15, note: 'Current BPM' }];
+              candTopics.push({
+                key: bk.id + '|' + ch.id,
+                book: bk,
+                ch: ch,
+                label: (selBookId === '__all__' ? bk.title + ' — ' : '') + ch.title,
+                logs: logs,
+                hasActivity: Boolean(ch.bpm || logs.length || ch.status === 'doing' || ch.status === 'done')
+              });
+            });
+          });
+          // Show active/logged topics first
+          candTopics.sort(function (a, b) {
+            if (a.hasActivity !== b.hasActivity) return a.hasActivity ? -1 : 1;
+            return a.label.localeCompare(b.label);
+          });
+
+          var selTopicKey = state.prog.selectedTopicId || '__all__';
+          if (selTopicKey !== '__all__' && !candTopics.some(function (t) { return t.key === selTopicKey; })) {
+            selTopicKey = '__all__';
+          }
+          state.prog.selectedTopicId = selTopicKey;
+
+          topicSel.innerHTML = '<option value="__all__"' + (selTopicKey === '__all__' ? ' selected' : '') + '>All Topics (' + candTopics.length + ')</option>'
+            + candTopics.map(function (t) {
+              var suffix = t.ch.bpm ? ' · ' + t.ch.bpm + ' BPM' : (t.ch.status === 'done' ? ' · Done' : (t.ch.status === 'doing' ? ' · Active' : ''));
+              return '<option value="' + esc(t.key) + '"' + (t.key === selTopicKey ? ' selected' : '') + '>' + esc(t.label + suffix) + '</option>';
+            }).join('');
+          topicSel.onchange = function () {
+            state.prog.selectedTopicId = this.value;
+            saveState();
+            renderProgress();
+          };
+
+          var tChartEl = document.getElementById('pt-chart');
+          var tSumEl = document.getElementById('pt-chart-sum');
+          var tStatsEl = document.getElementById('pt-stats');
+          var tLogsEl = document.getElementById('pt-logs');
+          var tTitleEl = document.getElementById('pt-chart-title');
+          var tTgtInput = document.getElementById('pt-target-input');
+
+          if (selTopicKey === '__all__') {
+            var activeTopics = candTopics.filter(function (t) {
+              return t.logs.some(function (l) { return l[tMetric] != null && Number(l[tMetric]) > 0; });
+            });
+            var defTgt = tMetric === 'reps' ? 60 : 80;
+            var tgtVal = Number(state.prog.customTargets['topics_all_' + tMetric]) || defTgt;
+            tTgtInput.value = tgtVal;
+            tTgtInput.onchange = function () {
+              state.prog.customTargets['topics_all_' + tMetric] = Math.max(10, Math.min(300, Number(this.value) || defTgt));
+              saveState(); renderProgress();
+            };
+            tTitleEl.textContent = 'All Topics';
+            tStatsEl.textContent = activeTopics.length + ' of ' + candTopics.length + ' topics have ' + (tMetric === 'reps' ? 'reps' : 'BPM') + ' data';
+            if (!activeTopics.length) {
+              tSumEl.textContent = '';
+              tChartEl.innerHTML = '<div class="row-sub" style="padding:18px 0; text-align:center;">No ' + (tMetric === 'reps' ? 'reps' : 'BPM') + ' logs yet for these topics.</div>';
+              tLogsEl.innerHTML = '<div class="row-sub">Select a topic or save a BPM log from Today.</div>';
+            } else {
+              var barItems = activeTopics.map(function (t) {
+                var sortedL = t.logs.filter(function (l) { return l[tMetric] != null && Number(l[tMetric]) > 0; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+                var lastV = Number(sortedL[sortedL.length - 1][tMetric]);
+                var itemTgt = (tMetric === 'bpm' && t.ch.targetBpm) ? Number(t.ch.targetBpm) : tgtVal;
+                return { key: t.key, label: t.label, last: lastV, target: itemTgt, status: t.ch.status || 'todo' };
+              }).sort(function (a, b) { return a.last - b.last; });
+              var avgL = Math.round(barItems.reduce(function (s, x) { return s + x.last; }, 0) / barItems.length);
+              tSumEl.textContent = barItems.length + ' topics · avg ' + avgL;
+              var barH = 30, svgH = Math.max(100, barItems.length * barH + 24);
+              var maxVal = Math.max(tgtVal, Math.max.apply(null, barItems.map(function (s) { return s.last; })));
+              var tgtX = Math.round((tgtVal / Math.max(1, maxVal)) * 155) + 125;
+              var bSvg = '<div style="max-height:420px; overflow-y:auto;"><svg viewBox="0 0 320 ' + svgH + '" width="100%" height="' + svgH + '" xmlns="http://www.w3.org/2000/svg">'
+                + '<line x1="' + tgtX + '" y1="6" x2="' + tgtX + '" y2="' + (svgH - 10) + '" stroke="#6ea87b" stroke-width="1.2" stroke-dasharray="3 3"/>';
+              barItems.forEach(function (s, idx) {
+                var y = 8 + idx * barH;
+                var w = Math.max(4, Math.round((s.last / Math.max(1, maxVal)) * 155));
+                var fill = (s.last >= s.target || s.status === 'done') ? '#6ea87b' : '#d99b43';
+                var shortLbl = s.label.length > 20 ? s.label.slice(0, 19) + '…' : s.label;
+                bSvg += '<text x="4" y="' + (y + 15) + '" fill="#e8e0d4" font-size="9.5" font-weight="600">' + esc(shortLbl) + '</text>'
+                  + '<rect x="125" y="' + (y + 3) + '" width="' + w + '" height="18" rx="4" fill="' + fill + '" opacity="0.9"/>'
+                  + '<text x="' + (130 + w) + '" y="' + (y + 16) + '" fill="#9b8f82" font-size="9.5">' + s.last + '</text>';
+              });
+              bSvg += '</svg></div>';
+              tChartEl.innerHTML = bSvg;
+              tLogsEl.innerHTML = barItems.slice().reverse().map(function (s) {
+                return '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border);"><div style="font-size:13px;"><strong>' + esc(s.label) + '</strong><div class="row-sub">Latest: ' + s.last + ' ' + (tMetric === 'reps' ? 'reps' : 'BPM') + ' · Target: ' + s.target + '</div></div><button type="button" class="btn-sm" data-pick-topic="' + esc(s.key) + '">Chart</button></div>';
+              }).join('');
+              tLogsEl.querySelectorAll('[data-pick-topic]').forEach(function (btn) {
+                btn.onclick = function () { state.prog.selectedTopicId = this.getAttribute('data-pick-topic'); saveState(); renderProgress(); };
+              });
+            }
+          } else {
+            var curT = candTopics.find(function (t) { return t.key === selTopicKey; });
+            if (curT) {
+              var defSingleTgt = (tMetric === 'bpm' && curT.ch.targetBpm) ? Number(curT.ch.targetBpm) : (tMetric === 'reps' ? 60 : 80);
+              var sTgtKey = 'topic_' + curT.key + '_' + tMetric;
+              var singleTgt = Number(state.prog.customTargets[sTgtKey]) || defSingleTgt;
+              tTgtInput.value = singleTgt;
+              tTgtInput.onchange = function () {
+                state.prog.customTargets[sTgtKey] = Math.max(10, Math.min(300, Number(this.value) || defSingleTgt));
+                saveState(); renderProgress();
+              };
+              tTitleEl.textContent = curT.label;
+              var sortedPts = curT.logs.filter(function (l) { return l[tMetric] != null && Number(l[tMetric]) > 0; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+              var dMapT = {}, minT = 0;
+              curT.logs.forEach(function (l) { dMapT[l.date] = true; if (l.min) minT += Number(l.min); });
+              tStatsEl.textContent = (CH_STATUS_LABELS[curT.ch.status || 'todo'] || 'Active') + ' · ' + Object.keys(dMapT).length + ' days · ' + minT + ' min total';
+              if (!sortedPts.length) {
+                tSumEl.textContent = '';
+                tChartEl.innerHTML = '<div class="row-sub" style="padding:16px 0; text-align:center;">No ' + (tMetric === 'reps' ? 'reps' : 'BPM') + ' logs yet for this topic.</div>';
+              } else {
+                var vals = sortedPts.map(function (p) { return Number(p[tMetric]); });
+                var fV = vals[0], lV = vals[vals.length - 1], dfV = lV - fV;
+                tSumEl.textContent = fV + ' → ' + lV + ' (' + (dfV >= 0 ? '+' : '') + dfV + ')';
+                var valsT = vals.concat([singleTgt]);
+                var H = 200, PL = 42, PR = 24, PT = 20, PB = 34;
+                var minV = Math.max(0, Math.floor((Math.min.apply(null, valsT) - 5) / 10) * 10);
+                var maxV = Math.ceil((Math.max.apply(null, valsT) + 5) / 10) * 10;
+                if (maxV <= minV) maxV = minV + 20;
+                var d0 = sortedPts[0].date, span = Math.max(1, diffDays(d0, sortedPts[sortedPts.length - 1].date));
+                var innerW = Math.max(274, (span / tStep) * 42), W = PL + innerW + PR;
+                function sxT(dt) { return PL + (diffDays(d0, dt) / span) * innerW; }
+                function syT(v) { return PT + (1 - (v - minV) / (maxV - minV)) * (H - PT - PB); }
+                var svg = '<div style="overflow-x:auto; -webkit-overflow-scrolling:touch;"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="min-width:100%; display:block;" xmlns="http://www.w3.org/2000/svg">';
+                for (var yVal = minV; yVal <= maxV; yVal += 10) {
+                  var yy = syT(yVal);
+                  svg += '<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="' + (yVal === minV ? '#4a4037' : '#26211c') + '" stroke-width="1"/>'
+                    + '<text x="' + (PL - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" fill="#c7bcb0" font-size="10" font-weight="600">' + yVal + '</text>';
+                }
+                for (var td = 0; td <= span; td += tStep) {
+                  var tDate = addDays(d0, td), tx = sortedPts.length === 1 ? (W / 2) : sxT(tDate);
+                  svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="#c7bcb0" font-size="9">' + tDate.slice(5) + '</text>';
+                }
+                svg += '<line x1="' + PL + '" y1="' + syT(singleTgt).toFixed(1) + '" x2="' + (W - PR) + '" y2="' + syT(singleTgt).toFixed(1) + '" stroke="#6ea87b" stroke-width="1.3" stroke-dasharray="4 4"/>'
+                  + '<text x="' + (PL + 4) + '" y="' + (syT(singleTgt) - 5).toFixed(1) + '" fill="#9ad1a6" font-size="9.5" font-weight="600">Target ' + singleTgt + '</text>';
+                if (sortedPts.length > 1) {
+                  svg += '<polyline fill="none" stroke="#d99b43" stroke-width="2.4" points="' + sortedPts.map(function (p) { return sxT(p.date).toFixed(1) + ',' + syT(Number(p[tMetric])).toFixed(1); }).join(' ') + '"/>';
+                }
+                sortedPts.forEach(function (p) {
+                  var x = sortedPts.length === 1 ? (W / 2) : sxT(p.date), y = syT(Number(p[tMetric]));
+                  svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#d99b43" stroke="#1c1915" stroke-width="1.2"/>'
+                    + '<text x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle" fill="#e8e0d4" font-size="9" font-weight="600">' + Math.round(Number(p[tMetric])) + '</text>';
+                });
+                tChartEl.innerHTML = svg + '</svg></div>';
+              }
+              var recT = curT.logs.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+              tLogsEl.innerHTML = recT.length ? recT.slice(0, 15).map(function (rl) {
+                return '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border);"><div style="font-size:13px;"><strong>' + esc(rl.date) + '</strong>' + (rl.bpm ? ' · ' + rl.bpm + ' BPM' : '') + (rl.reps ? ' · ' + rl.reps + ' reps' : '') + (rl.min ? ' · ' + rl.min + ' min' : '') + (rl.note ? '<div class="row-sub">' + esc(rl.note) + '</div>' : '') + '</div>' + (rl.id !== 'cur' ? '<button type="button" class="btn-sm btn-danger" data-del-tlog="' + esc(rl.id) + '">Delete</button>' : '') + '</div>';
+              }).join('') : '<div class="row-sub">No logs yet for this topic.</div>';
+              tLogsEl.querySelectorAll('[data-del-tlog]').forEach(function (b) {
+                b.onclick = function () {
+                  if (!window.confirm('Are you sure you want to delete this log?')) return;
+                  var lid = this.getAttribute('data-del-tlog');
+                  curT.ch.logs = (curT.ch.logs || []).filter(function (x) { return x.id !== lid; });
+                  var bpmLogs = curT.ch.logs.filter(function (l) { return l.bpm != null && Number(l.bpm) > 0; }).sort(function (a, c) { return a.date.localeCompare(c.date); });
+                  curT.ch.bpm = bpmLogs.length ? Number(bpmLogs[bpmLogs.length - 1].bpm) : null;
+                  if (curT.ch.targetBpm && curT.ch.bpm != null && curT.ch.bpm < curT.ch.targetBpm && curT.ch.status === 'done') {
+                    curT.ch.status = 'doing';
+                  } else if (!curT.ch.logs.length && curT.ch.status === 'done') {
+                    curT.ch.status = 'doing';
+                  }
+                  saveState(); renderProgress(); toast('Log deleted.');
+                };
+              });
+            }
+          }
+          return;
+        }
+
+        if (activeTab === 'stretch') {
+          var sKeys = Object.keys(state.stretchLogs).filter(function (k) { return state.stretchLogs[k] && state.stretchLogs[k].done; }).sort().reverse();
+          var doneMap = {}, sMin = 0;
+          sKeys.forEach(function (k) { doneMap[k] = true; sMin += (state.stretchLogs[k].min || 5); });
+          document.getElementById('prog-stretch-stats').textContent = sKeys.length + ' days completed · ' + calcStreak(doneMap) + ' day streak · ' + sMin + ' min total';
+          document.getElementById('prog-stretch-logs').innerHTML = sKeys.length ? sKeys.slice(0, 15).map(function (k) {
+            return '<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">' + esc(k) + ' · ' + (state.stretchLogs[k].min || 5) + ' min</div>';
+          }).join('') : '<div class="row-sub">No stretching sessions logged yet.</div>';
+          return;
+        }
+
+        if (activeTab.indexOf('rt:') === 0 || activeTab.indexOf('ch:') === 0) {
+          var isChTab = activeTab.indexOf('ch:') === 0;
+          var rtId = isChTab ? activeTab : activeTab.slice(3);
+          var rt = null, chObj = null, bkObj = null;
+          var rLogs = [], dMap = {}, rMin = 0, defTarget = 80;
+          if (isChTab) {
+            var chParts = activeTab.slice(3).split('|');
+            bkObj = state.books.find(function (x) { return x.id === chParts[0]; });
+            if (!bkObj) return;
+            chObj = (bkObj.chapters || []).find(function (x) { return x.id === chParts[1]; });
+            if (!chObj) return;
+            document.getElementById('prog-custom-title').textContent = bkObj.title + ' — ' + chObj.title;
+            rLogs = (Array.isArray(chObj.logs) ? chObj.logs : []).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+            if (!rLogs.length && chObj.bpm) rLogs = [{ id: 'cur', date: todayStr(), bpm: chObj.bpm, min: Number(bkObj.dailyMin) || 15, note: 'Current BPM' }];
+            rLogs.forEach(function (l) { dMap[l.date] = true; if (l.min) rMin += Number(l.min); });
+            defTarget = Number(chObj.targetBpm) || 80;
+            document.getElementById('prog-custom-stats').textContent = (CH_STATUS_LABELS[chObj.status || 'todo'] || 'Active') + ' · ' + Object.keys(dMap).length + ' days · ' + rMin + ' min total';
+          } else {
+            rt = state.routines.find(function (x) { return x.id === rtId; });
+            if (!rt) return;
+            document.getElementById('prog-custom-title').textContent = rt.title;
+            rLogs = (state.routineLogs[rtId] || []).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+            dMap = Object.assign({}, rt.doneDates || {});
+            Object.keys(dMap).forEach(function (k) { if (dMap[k]) rMin += (Number(rt.min) || 10); });
+            rLogs.forEach(function (l) { dMap[l.date] = true; if (l.min) rMin += Number(l.min); });
+            if (rt.bookId && rt.chapterId) {
+              var lbk = state.books.find(function (x) { return x.id === rt.bookId; });
+              var lch = lbk ? (lbk.chapters || []).find(function (x) { return x.id === rt.chapterId; }) : null;
+              if (lch && lch.targetBpm) defTarget = Number(lch.targetBpm);
+            }
+            document.getElementById('prog-custom-stats').textContent = Object.keys(dMap).filter(function (k) { return dMap[k]; }).length + ' days · ' + calcStreak(dMap) + ' day streak · ' + rMin + ' min total';
+          }
+
+          var cMetric = state.prog.customMetric === 'reps' ? 'reps' : 'bpm';
+          var chartCard = document.getElementById('prog-custom-chart-card');
+          var pcBtnBpm = document.getElementById('pc-metric-bpm');
+          var pcBtnReps = document.getElementById('pc-metric-reps');
+          if (pcBtnBpm) pcBtnBpm.classList.toggle('active', cMetric === 'bpm');
+          if (pcBtnReps) pcBtnReps.classList.toggle('active', cMetric === 'reps');
+          var dStep = state.prog.dateStep === 1 ? 1 : 5;
+          var pcSel = document.getElementById('pc-step-select');
+          if (pcSel) pcSel.value = String(dStep);
+          state.prog.customTargets = state.prog.customTargets || {};
+          var rtTgtKey = rtId + '_' + cMetric;
+          var rtTarget = Number(state.prog.customTargets[rtTgtKey]) || (cMetric === 'reps' ? 60 : defTarget);
+          var pcTargetInput = document.getElementById('pc-target-input');
+          if (pcTargetInput) {
+            pcTargetInput.value = rtTarget;
+            pcTargetInput.onchange = function () {
+              var v = Math.max(10, Math.min(300, Number(this.value) || (cMetric === 'reps' ? 60 : 80)));
+              state.prog.customTargets[rtTgtKey] = v;
+              saveState();
+              renderProgress();
+            };
+          }
+
+          function buildLineSvg(pts, key, label) {
+            var sorted = pts.filter(function (l) { return l[key] != null && Number(l[key]) > 0; })
+              .slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+            if (!sorted.length) {
+              return { sum: '', svg: '<div class="row-sub" style="padding:14px 0; text-align:center;">No ' + label + ' logs yet.</div>' };
+            }
+            var vals = sorted.map(function (p) { return Number(p[key]); });
+            var firstV = vals[0], lastV = vals[vals.length - 1], diffV = lastV - firstV;
+            var valsWithTgt = vals.concat([rtTarget]);
+            var H = 200, PL = 42, PR = 24, PT = 20, PB = 34;
+            var minV = Math.max(0, Math.floor((Math.min.apply(null, valsWithTgt) - 5) / 10) * 10);
+            var maxV = Math.ceil((Math.max.apply(null, valsWithTgt) + 5) / 10) * 10;
+            if (maxV <= minV) maxV = minV + 20;
+            var d0 = sorted[0].date;
+            var span = Math.max(1, diffDays(d0, sorted[sorted.length - 1].date));
+            var stepVal = state.prog.dateStep === 1 ? 1 : 5;
+            var pxPerTick = 42;
+            var innerW = Math.max(274, (span / stepVal) * pxPerTick);
+            var W = PL + innerW + PR;
+            function sx(dt) { return PL + (diffDays(d0, dt) / span) * innerW; }
+            function sy(v) { return PT + (1 - (v - minV) / (maxV - minV)) * (H - PT - PB); }
+            var svg = '<div style="overflow-x:auto; -webkit-overflow-scrolling:touch;"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="min-width:100%; display:block;" xmlns="http://www.w3.org/2000/svg">';
+            for (var yVal = minV; yVal <= maxV; yVal += 10) {
+              var yy = sy(yVal);
+              svg += '<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="' + (yVal === minV ? '#4a4037' : '#26211c') + '" stroke-width="1"/>'
+                + '<text x="' + (PL - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" fill="#c7bcb0" font-size="10" font-weight="600">' + yVal + '</text>';
+            }
+            for (var td = 0; td <= span; td += stepVal) {
+              var tDate = addDays(d0, td);
+              var tx = sorted.length === 1 ? (W / 2) : sx(tDate);
+              svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="#c7bcb0" font-size="9">' + tDate.slice(5) + '</text>';
+            }
+            svg += '<line x1="' + PL + '" y1="' + sy(rtTarget).toFixed(1) + '" x2="' + (W - PR) + '" y2="' + sy(rtTarget).toFixed(1) + '" stroke="#6ea87b" stroke-width="1.3" stroke-dasharray="4 4"/>'
+              + '<text x="' + (PL + 4) + '" y="' + (sy(rtTarget) - 5).toFixed(1) + '" fill="#9ad1a6" font-size="9.5" font-weight="600">Target ' + rtTarget + '</text>';
+            if (sorted.length > 1) {
+              var poly = sorted.map(function (p) {
+                return sx(p.date).toFixed(1) + ',' + sy(Number(p[key])).toFixed(1);
+              }).join(' ');
+              svg += '<polyline fill="none" stroke="#d99b43" stroke-width="2.4" points="' + poly + '"/>';
+            }
+            sorted.forEach(function (p) {
+              var x = sorted.length === 1 ? (W / 2) : sx(p.date);
+              var y = sy(Number(p[key]));
+              svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#d99b43" stroke="#1c1915" stroke-width="1.2"/>'
+                + '<text x="' + x.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle" fill="#e8e0d4" font-size="9" font-weight="600">' + Math.round(Number(p[key])) + '</text>';
+            });
+            svg += '</svg></div>';
+            return {
+              sum: firstV + ' → ' + lastV + ' (' + (diffV >= 0 ? '+' : '') + diffV + ')',
+              svg: svg
+            };
+          }
+
+          chartCard.style.display = 'block';
+          var activeRes = buildLineSvg(rLogs, cMetric, cMetric === 'reps' ? 'reps' : 'BPM');
+          document.getElementById('prog-custom-chart-title').textContent = cMetric === 'reps' ? 'Reps Trend' : 'BPM Trend';
+          document.getElementById('prog-custom-chart-sum').textContent = activeRes.sum;
+          document.getElementById('prog-custom-chart').innerHTML = activeRes.svg;
+
+          var clEl = document.getElementById('prog-custom-logs');
+          clEl.innerHTML = rLogs.length ? rLogs.slice(0, 15).map(function (rl) {
+            return '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border);"><div style="font-size:13px;"><strong>' + esc(rl.date) + '</strong>' + (rl.bpm ? ' · ' + rl.bpm + ' BPM' : '') + (rl.reps ? ' · ' + rl.reps + ' reps' : '') + (rl.min ? ' · ' + rl.min + ' min' : '') + (rl.note ? '<div class="row-sub">' + esc(rl.note) + '</div>' : '') + '</div><button type="button" class="btn-sm btn-danger" data-del-clog="' + esc(rl.id) + '">Delete</button></div>';
+          }).join('') : '<div class="row-sub">No logs yet for ' + esc(rt.title) + '.</div>';
+          clEl.querySelectorAll('[data-del-clog]').forEach(function (b) {
+            b.onclick = function () {
+              if (!window.confirm('Are you sure you want to delete this log?')) return;
+              var id = this.getAttribute('data-del-clog');
+              if (isChTab && chObj) {
+                chObj.logs = (chObj.logs || []).filter(function (x) { return x.id !== id; });
+                var bpmLogsC = chObj.logs.filter(function (l) { return l.bpm != null && Number(l.bpm) > 0; }).sort(function (a, c) { return a.date.localeCompare(c.date); });
+                chObj.bpm = bpmLogsC.length ? Number(bpmLogsC[bpmLogsC.length - 1].bpm) : null;
+              }
+              else { state.routineLogs[rtId] = (state.routineLogs[rtId] || []).filter(function (x) { return x.id !== id; }); }
+              saveState(); renderProgress(); toast('Log deleted.');
+            };
+          });
+          return;
+        }
+
+        var metric = state.prog.metric, target = metric === 'changes' ? state.prog.targetChanges : state.prog.targetBpm;
+        document.getElementById('prog-metric-bpm').classList.toggle('active', metric === 'bpm');
+        document.getElementById('prog-metric-changes').classList.toggle('active', metric === 'changes');
+        var chStep = state.prog.dateStep === 1 ? 1 : 5;
+        var pSel = document.getElementById('prog-step-select');
+        if (pSel) pSel.value = String(chStep);
+        
+        document.getElementById('prog-target-input').value = target;
+        document.getElementById('btn-clear-sample').style.display = state.transitionLogs.some(function (l) { return l.isSample; }) ? 'inline-block' : 'none';
+        var map = {};
+        state.transitionLogs.forEach(function (lg) {
+          var v = getMetricVal(lg, metric); if (v == null) return;
+          if (!map[lg.pairKey]) map[lg.pairKey] = [];
+          map[lg.pairKey].push(lg);
+        });
+
+        var pairKeys = [];
+        var seenPairs = {};
+        function addPairKey(k) {
+          if (!k || seenPairs[k]) return;
+          seenPairs[k] = true;
+          pairKeys.push(k);
+        }
+        state.transitionLogs.forEach(function (lg) {
+          addPairKey(lg.pairKey || canonicalKey(lg.a, lg.b));
+        });
+        (state.chordDays || []).forEach(function (dayList) {
+          (dayList || []).forEach(function (ps) {
+            var pr = pairParts(ps);
+            if (pr[0] && pr[1]) addPairKey(canonicalKey(pr[0], pr[1]));
+          });
+        });
+        if (!pairKeys.length) addPairKey(canonicalKey('C', 'D7'));
+
+        var sk = state.prog.selectedKey;
+        if (!sk || !seenPairs[sk]) {
+          sk = pairKeys[0];
+          state.prog.selectedKey = sk;
+        }
+        var isAllPairs = sk === '__all__';
+        var pairSel = document.getElementById('prog-pair-select');
+        if (pairSel) {
+          var opts = ['<option value="__all__"' + (isAllPairs ? ' selected' : '') + '>All pairs</option>'];
+          pairKeys.forEach(function (k) {
+            opts.push('<option value="' + esc(k) + '"' + (!isAllPairs && k === sk ? ' selected' : '') + '>' + esc(pairLabel(k)) + '</option>');
+          });
+          pairSel.innerHTML = opts.join('');
+          pairSel.onchange = function () {
+            state.prog.selectedKey = this.value;
+            saveState();
+            renderProgress();
+          };
+        }
+        document.getElementById('trend-title').textContent = isAllPairs ? 'All pairs' : pairLabel(sk);
+        var stats = Object.keys(map).map(function (k) {
+          var a = map[k].slice().sort(function (x, y) { return x.date.localeCompare(y.date); });
+          var f = getMetricVal(a[0], metric), l = getMetricVal(a[a.length - 1], metric);
+          return { key: k, label: pairLabel(k), diff: l - f, last: l, clean: a[a.length - 1].clean !== false };
+        });
+
+        var chartEl = document.getElementById('trend-chart'), sumEl = document.getElementById('trend-summary');
+        if (isAllPairs) {
+          var barStats = stats.slice().sort(function (x, y) { return x.last - y.last; });
+          if (!barStats.length) {
+            sumEl.textContent = '';
+            chartEl.innerHTML = '<div class="row-sub" style="padding:18px 0; text-align:center;">No logs yet for any pair.</div>';
+          } else {
+            var avgLast = Math.round(barStats.reduce(function (acc, s) { return acc + s.last; }, 0) / barStats.length);
+            sumEl.textContent = barStats.length + ' pairs · avg ' + avgLast;
+            var barH = 30;
+            var svgH = Math.max(120, barStats.length * barH + 28);
+            var maxVal = Math.max(target, Math.max.apply(null, barStats.map(function (s) { return s.last; })));
+            var tgtX = Math.round((target / Math.max(1, maxVal)) * 185) + 92;
+            var bSvg = '<div style="max-height:360px; overflow-y:auto;"><svg viewBox="0 0 320 ' + svgH + '" width="100%" height="' + svgH + '" xmlns="http://www.w3.org/2000/svg">'
+              + '<line x1="' + tgtX + '" y1="8" x2="' + tgtX + '" y2="' + (svgH - 12) + '" stroke="#6ea87b" stroke-width="1.2" stroke-dasharray="3 3"/>';
+            barStats.forEach(function (s, idx) {
+              var y = 10 + idx * barH;
+              var w = Math.max(4, Math.round((s.last / Math.max(1, maxVal)) * 185));
+              var fill = s.last >= target ? '#6ea87b' : (!s.clean ? '#d96b5a' : '#d99b43');
+              bSvg += '<text x="4" y="' + (y + 15) + '" fill="#e8e0d4" font-size="10" font-weight="600">' + esc(s.label) + '</text>'
+                + '<rect x="92" y="' + (y + 3) + '" width="' + w + '" height="18" rx="4" fill="' + fill + '" opacity="0.88"/>'
+                + '<text x="' + (98 + w) + '" y="' + (y + 16) + '" fill="#9b8f82" font-size="10">' + s.last + '</text>';
+            });
+            bSvg += '</svg></div>';
+            chartEl.innerHTML = bSvg;
+          }
+        } else {
+          var pts = (map[sk] || []).slice().sort(function (x, y) { return x.date.localeCompare(y.date); });
+          if (!pts.length) { sumEl.textContent = ''; chartEl.innerHTML = '<div class="row-sub" style="padding:18px 0; text-align:center;">No logs yet for this pair.</div>'; }
+          else {
+            var firstV = getMetricVal(pts[0], metric), lastV = getMetricVal(pts[pts.length - 1], metric), dV = lastV - firstV;
+            sumEl.textContent = firstV + ' → ' + lastV + ' (' + (dV >= 0 ? '+' : '') + dV + ')';
+            var H = 220, PL = 42, PR = 24, PT = 20, PB = 34;
+            var vals = pts.map(function (p) { return getMetricVal(p, metric); }); vals.push(target);
+            var minV = Math.max(0, Math.floor((Math.min.apply(null, vals) - 5) / 10) * 10);
+            var maxV = Math.ceil((Math.max.apply(null, vals) + 5) / 10) * 10;
+            if (maxV <= minV) maxV = minV + 20;
+            var d0 = pts[0].date, spanDays = Math.max(1, diffDays(d0, pts[pts.length - 1].date)), hasProj = pts.length >= 3 && spanDays > 0 && lastV < target, projExtraDays = 0;
+            if (hasProj) { var slope = (lastV - firstV) / spanDays; if (slope > 0.05) projExtraDays = Math.min(60, Math.round((target - lastV) / slope)); else hasProj = false; }
+            var totalDays = spanDays + projExtraDays;
+            var stepValC = state.prog.dateStep === 1 ? 1 : 5;
+            var pxPerTickC = 42;
+            var innerW = Math.max(274, (totalDays / stepValC) * pxPerTickC);
+            var W = PL + innerW + PR;
+            function sx(dt) { return PL + (diffDays(d0, dt) / Math.max(1, totalDays)) * innerW; }
+            function sy(v) { return PT + (1 - (v - minV) / (maxV - minV)) * (H - PT - PB); }
+            var svg = '<div style="overflow-x:auto; -webkit-overflow-scrolling:touch;"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="min-width:100%; display:block;" xmlns="http://www.w3.org/2000/svg">';
+            for (var yVal = minV; yVal <= maxV; yVal += 10) {
+              var yy = sy(yVal);
+              svg += '<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="' + (yVal === minV ? '#4a4037' : '#26211c') + '" stroke-width="1"/>'
+                + '<text x="' + (PL - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" fill="#c7bcb0" font-size="10" font-weight="600">' + yVal + '</text>';
+            }
+            for (var td = 0; td <= totalDays; td += stepValC) {
+              var tDate = addDays(d0, td);
+              var tx = sx(tDate);
+              svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="#c7bcb0" font-size="9">' + tDate.slice(5) + '</text>';
+            }
+            svg += '<line x1="' + PL + '" y1="' + sy(target).toFixed(1) + '" x2="' + (W - PR) + '" y2="' + sy(target).toFixed(1) + '" stroke="#6ea87b" stroke-width="1.3" stroke-dasharray="4 4"/>'
+              + '<text x="' + (PL + 4) + '" y="' + (sy(target) - 5).toFixed(1) + '" fill="#9ad1a6" font-size="9.5" font-weight="600">Target ' + target + '</text>';
+            var poly = pts.map(function (p) { return sx(p.date).toFixed(1) + ',' + sy(getMetricVal(p, metric)).toFixed(1); }).join(' ');
+            svg += '<polyline fill="none" stroke="#d99b43" stroke-width="2.4" points="' + poly + '"/>';
+            if (hasProj) svg += '<line x1="' + sx(pts[pts.length - 1].date).toFixed(1) + '" y1="' + sy(lastV).toFixed(1) + '" x2="' + (W - PR) + '" y2="' + sy(target).toFixed(1) + '" stroke="#d99b43" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7"/>';
+            pts.forEach(function (p) {
+              var px = sx(p.date), py = sy(getMetricVal(p, metric));
+              svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.2" fill="' + (p.clean !== false ? '#d99b43' : '#12100e') + '" stroke="#d99b43" stroke-width="1.8"/>'
+                + '<text x="' + px.toFixed(1) + '" y="' + (py - 8).toFixed(1) + '" text-anchor="middle" fill="#e8e0d4" font-size="9" font-weight="600">' + Math.round(getMetricVal(p, metric)) + '</text>';
+            });
+            svg += '</svg></div>';
+            chartEl.innerHTML = svg;
+          }
+        }
+
+        var imp = stats.slice().sort(function (x, y) { return y.diff - x.diff; }).slice(0, 3);
+        var weak = stats.slice().sort(function (x, y) { return x.last - y.last; }).slice(0, 3);
+        var impEl = document.getElementById('prog-improved');
+        var weakEl = document.getElementById('prog-weak');
+        impEl.innerHTML = imp.length ? imp.map(function (s) {
+          return '<button type="button" class="btn-sm" style="margin:2px 4px 2px 0;" data-pick-pair="' + esc(s.key) + '">' + esc(s.label) + ' (+' + s.diff + ')</button>';
+        }).join('') : 'Not enough data.';
+        weakEl.innerHTML = weak.length ? weak.map(function (s) {
+          return '<button type="button" class="btn-sm btn-danger" style="margin:2px 4px 2px 0;" data-pick-pair="' + esc(s.key) + '">' + esc(s.label) + ' (' + s.last + ')</button>';
+        }).join('') : 'Not enough data.';
+        document.querySelectorAll('#prog-panel-chords [data-pick-pair]').forEach(function (btn) {
+          btn.onclick = function () {
+            state.prog.selectedKey = this.getAttribute('data-pick-pair');
+            saveState();
+            renderProgress();
+          };
+        });
+
+
+
+        var logsEl = document.getElementById('logs-list'), recents = state.transitionLogs.slice(0, 12), lHtml = '';
+        recents.forEach(function (rl) {
+          lHtml += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border);"><div style="font-size:13px;"><strong>' + esc(rl.a + ' — ' + rl.b) + '</strong> · ' + esc(rl.date) + '<div class="row-sub">' + (rl.bpm != null ? rl.bpm + ' BPM' : '') + (rl.changes != null ? ' · ' + rl.changes + ' reps' : '') + ' · ' + (rl.clean !== false ? 'Clean' : 'Rough') + '</div></div><button type="button" class="btn-sm btn-danger" data-del-log="' + esc(rl.id) + '">Delete</button></div>';
+        });
+        logsEl.innerHTML = lHtml || '<div class="row-sub">No logs yet.</div>';
+        logsEl.querySelectorAll('[data-del-log]').forEach(function (b) {
+          b.onclick = function () {
+            if (!window.confirm('Are you sure you want to delete this log?')) return;
+            var id = this.getAttribute('data-del-log'), idx = state.transitionLogs.findIndex(function (x) { return x.id === id; }); if (idx === -1) return;
+            var removed = state.transitionLogs.splice(idx, 1)[0]; saveState(); renderProgress();
+            toast('Log deleted.', function () { state.transitionLogs.splice(idx, 0, removed); saveState(); renderProgress(); });
+          };
+        });
+      }
+
+      function bindEvents() {
+        document.getElementById('toast-undo').onclick = function () { if (undoFn) { var f = undoFn; undoFn = null; f(); } document.getElementById('toast').classList.remove('show'); };
+        document.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { showView(this.getAttribute('data-nav')); }; });
+        document.getElementById('btn-toggle-add-routine').onclick = function () { var f = document.getElementById('add-routine-form'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; };
+        document.getElementById('btn-cancel-routine').onclick = function () { document.getElementById('add-routine-form').style.display = 'none'; };
+        document.getElementById('btn-save-routine').onclick = function () {
+          var title = document.getElementById('rt-title').value.trim(); if (!title) return toast('Enter block name.');
+          state.routines.push({ id: uid('rt'), title: title, min: Number(document.getElementById('rt-min').value) || 10, freq: document.getElementById('rt-freq').value.trim() || 'Every day', note: document.getElementById('rt-note').value.trim(), doneDates: {} });
+          document.getElementById('rt-title').value = ''; document.getElementById('rt-note').value = ''; document.getElementById('add-routine-form').style.display = 'none';
+          saveState(); renderToday(); toast('Routine block added.');
+        };
+        document.getElementById('btn-toggle-remove-routine').onclick = function () { var p = document.getElementById('remove-routine-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; confirmRemoveRoutineId = null; renderRemoveRoutineList(); };
+        document.getElementById('btn-export-json').onclick = function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = url; a.download = 'guitar_workshop_backup_' + todayStr() + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        };
+        document.getElementById('btn-import-json').onclick = function () { document.getElementById('import-json-input').click(); };
+        document.getElementById('import-json-input').onchange = function () {
+          var file = this.files && this.files[0]; if (!file) return;
+          var r = new FileReader();
+          r.onload = function (ev) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(JSON.parse(String(ev.target.result || '')))); state = loadState(); renderToday(); toast('Backup restored.'); } catch (e) { toast('Invalid JSON.'); } };
+          r.readAsText(file); this.value = '';
+        };
+        document.getElementById('btn-stretch-start').onclick = function () {
+          if (stretchTimer) { clearInterval(stretchTimer); stretchTimer = null; }
+          else { getCtx(); stretchTimer = setInterval(function () { stretchSec--; if (stretchSec <= 0) { stretchSec = 0; clearInterval(stretchTimer); stretchTimer = null; playChime(); var tk = todayStr(); var wasDone = Boolean(state.stretchLogs[tk] && state.stretchLogs[tk].done); state.stretchLogs[tk] = { done: true, min: 5 }; if (!wasDone) state.practiceLog[tk] = (state.practiceLog[tk] || 0) + 5; saveState(); toast(wasDone ? 'Stretching complete.' : 'Stretching complete (+5 min).'); } renderStretch(); }, 1000); }
+          renderStretch();
+        };
+        document.getElementById('btn-stretch-reset').onclick = function () { if (stretchTimer) { clearInterval(stretchTimer); stretchTimer = null; } stretchSec = 300; renderStretch(); };
+        document.getElementById('btn-rtv-start').onclick = function () {
+          var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+          if (!rt) return;
+          if (rtvTimer) { clearInterval(rtvTimer); rtvTimer = null; }
+          else {
+            getCtx();
+            rtvTimer = setInterval(function () {
+              rtvSec--;
+              if (rtvSec <= 0) {
+                rtvSec = 0; clearInterval(rtvTimer); rtvTimer = null; playChime();
+                var tk = todayStr();
+                rt.doneDates = rt.doneDates || {};
+                var wasDone = Boolean(rt.doneDates[tk]);
+                rt.doneDates[tk] = true;
+                var mins = Number(rt.min) || 10;
+                if (!wasDone) state.practiceLog[tk] = (state.practiceLog[tk] || 0) + mins;
+                saveState();
+                toast(wasDone ? rt.title + ' complete.' : rt.title + ' complete (+' + mins + ' min).');
+              }
+              renderRoutineView();
+            }, 1000);
+          }
+          renderRoutineView();
+        };
+        document.getElementById('btn-rtv-reset').onclick = function () {
+          var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+          if (rtvTimer) { clearInterval(rtvTimer); rtvTimer = null; }
+          rtvSec = (rt ? (Number(rt.min) || 10) : 10) * 60;
+          renderRoutineView();
+        };
+        document.getElementById('btn-rtv-metro').onclick = function () { toggleMetro(); renderRoutineView(); };
+        document.getElementById('btn-rtv-done').onclick = function () {
+          var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+          if (!rt) return;
+          var tk = todayStr();
+          rt.doneDates = rt.doneDates || {};
+          var nowDone = !rt.doneDates[tk];
+          rt.doneDates[tk] = nowDone;
+          var mins = Number(rt.min) || 10;
+          if (nowDone) state.practiceLog[tk] = (state.practiceLog[tk] || 0) + mins;
+          else state.practiceLog[tk] = Math.max(0, (state.practiceLog[tk] || 0) - mins);
+          saveState(); renderRoutineView();
+        };
+        document.getElementById('btn-rtv-save').onclick = function () {
+          var rt = state.routines.find(function (x) { return x.id === openRoutineId; });
+          if (!rt) return;
+          var tk = todayStr();
+          var bpm = Number(document.getElementById('rtv-bpm').value) || 0;
+          var reps = Number(document.getElementById('rtv-reps').value) || 0;
+          var note = document.getElementById('rtv-note').value.trim();
+          if (!bpm && !reps && !note) return toast('Enter BPM, reps, or note.');
+          if (!state.routineLogs[rt.id]) state.routineLogs[rt.id] = [];
+          var mins = Number(rt.min) || 10;
+          var existingIdx = state.routineLogs[rt.id].findIndex(function (x) { return x.date === tk; });
+          if (existingIdx !== -1) {
+            state.routineLogs[rt.id][existingIdx].bpm = bpm || null;
+            state.routineLogs[rt.id][existingIdx].reps = reps || null;
+            state.routineLogs[rt.id][existingIdx].note = note;
+          } else {
+            state.routineLogs[rt.id].unshift({ id: uid('rlog'), date: tk, bpm: bpm || null, reps: reps || null, min: mins, note: note });
+          }
+          rt.doneDates = rt.doneDates || {};
+          if (!rt.doneDates[tk]) { rt.doneDates[tk] = true; state.practiceLog[tk] = (state.practiceLog[tk] || 0) + mins; }
+          var rtvTargetHit = false;
+          var linkedRtv = bpm > 0 ? findLinkedChapter(rt) : null;
+          if (linkedRtv && linkedRtv.ch) {
+            var lch = linkedRtv.ch;
+            lch.bpm = bpm;
+            lch.logs = Array.isArray(lch.logs) ? lch.logs : [];
+            var chEx = lch.logs.findIndex(function (x) { return x.date === tk; });
+            if (chEx !== -1) { lch.logs[chEx].bpm = bpm; if (reps) lch.logs[chEx].reps = reps; if (note) lch.logs[chEx].note = note; }
+            else lch.logs.unshift({ id: uid('chlog'), date: tk, bpm: bpm, reps: reps || null, min: mins, note: note });
+            var tgtRtv = Number(lch.targetBpm) || 0;
+            if (tgtRtv > 0 && bpm >= tgtRtv) { lch.status = 'done'; rtvTargetHit = true; }
+            else if (lch.status !== 'done') lch.status = 'doing';
+          }
+          document.getElementById('rtv-reps').value = '';
+          document.getElementById('rtv-note').value = '';
+          saveState(); renderRoutineView();
+          toast(rtvTargetHit ? 'Target reached! Topic marked as Done.' : 'Log saved.');
+        };
+        document.getElementById('btn-chord-start').onclick = function () {
+          if (chordTimer) { clearInterval(chordTimer); chordTimer = null; }
+          else {
+            getCtx();
+            chordTimer = setInterval(function () {
+              chordSec--;
+              if (chordSec <= 0) {
+                playChime();
+                var tk = todayStr();
+                if (state.activePair) {
+                  var pr = pairParts(state.activePair);
+                  var ck = canonicalKey(pr[0], pr[1]);
+                  if (!state.pairDone[ck]) {
+                    state.pairDone[ck] = true;
+                    state.practiceLog[tk] = (state.practiceLog[tk] || 0) + 2;
+                    toast(pr[0] + ' — ' + pr[1] + ' done (+2 min).');
+                  }
+                }
+                var list = state.chordDays[state.selectedDayIdx] || [], idx = list.indexOf(state.activePair);
+                if (state.autoNext && idx >= 0 && idx < list.length - 1) { state.activePair = list[idx + 1]; chordSec = 120; saveState(); renderChords(); return; }
+                chordSec = 0; clearInterval(chordTimer); chordTimer = null;
+                saveState();
+              }
+              renderChords();
+            }, 1000);
+          }
+          renderChords();
+        };
+        document.getElementById('btn-chord-reset').onclick = function () { if (chordTimer) { clearInterval(chordTimer); chordTimer = null; } chordSec = 120; renderChords(); };
+        document.getElementById('btn-chord-prev').onclick = function () { var list = state.chordDays[state.selectedDayIdx] || [], idx = list.indexOf(state.activePair); if (idx > 0) { state.activePair = list[idx - 1]; chordSec = 120; saveState(); renderChords(); } };
+        document.getElementById('btn-chord-next').onclick = function () { var list = state.chordDays[state.selectedDayIdx] || [], idx = list.indexOf(state.activePair); if (idx >= 0 && idx < list.length - 1) { state.activePair = list[idx + 1]; chordSec = 120; saveState(); renderChords(); } };
+        document.getElementById('btn-toggle-auto').onclick = function () { state.autoNext = !state.autoNext; saveState(); renderChords(); };
+        document.getElementById('btn-toggle-chord-metro').onclick = function () { toggleMetro(); renderChords(); };
+        document.getElementById('btn-toggle-diagrams').onclick = function () { showDiagrams = !showDiagrams; renderChords(); };
+        document.getElementById('btn-toggle-add-pair').onclick = function () { var f = document.getElementById('add-pair-form'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; };
+        document.getElementById('btn-cancel-pair').onclick = function () { document.getElementById('add-pair-form').style.display = 'none'; };
+        document.getElementById('btn-save-pair').onclick = function () {
+          var a = document.getElementById('np-a').value.trim(), b = document.getElementById('np-b').value.trim(); if (!a || !b) return toast('Enter both chord names.');
+          var ps = a + '-' + b; state.chordDays[state.selectedDayIdx].push(ps); state.activePair = ps;
+          document.getElementById('np-a').value = ''; document.getElementById('np-b').value = ''; document.getElementById('add-pair-form').style.display = 'none';
+          saveState(); renderChords(); toast('Pair added.');
+        };
+        document.getElementById('btn-restore-pairs').onclick = function () { state.chordDays = cloneDays(DEFAULT_DAYS); state.activePair = state.chordDays[state.selectedDayIdx][0]; saveState(); renderChords(); toast('Default 45 pairs restored.'); };
+        document.getElementById('btn-new-book').onclick = function () {
+          editingBookId = null; document.getElementById('bk-title').value = ''; document.getElementById('bk-total').value = ''; document.getElementById('bk-page').value = '1'; document.getElementById('bk-min').value = '15'; document.getElementById('bk-note').value = ''; document.getElementById('bk-pdf').value = ''; document.getElementById('book-form').style.display = 'block';
+        };
+        document.getElementById('btn-bt-toggle-add').onclick = function () {
+          var f = document.getElementById('bt-add-form');
+          if (f.style.display === 'none' || editingTopicId) {
+            editingTopicId = null;
+            document.getElementById('bt-title').value = '';
+            document.getElementById('bt-pages').value = '';
+            document.getElementById('bt-bpm').value = '';
+            document.getElementById('bt-note').value = '';
+            document.getElementById('btn-bt-save').textContent = 'Add';
+            f.style.display = 'block';
+          } else {
+            f.style.display = 'none';
+          }
+        };
+        document.getElementById('btn-bt-cancel').onclick = function () {
+          editingTopicId = null;
+          document.getElementById('btn-bt-save').textContent = 'Add';
+          document.getElementById('bt-add-form').style.display = 'none';
+        };
+        document.getElementById('btn-bt-save').onclick = function () {
+          var book = state.books.find(function (x) { return x.id === expandedBookId; });
+          if (!book) return;
+          var t = document.getElementById('bt-title').value.trim();
+          if (!t) return toast('Enter topic name.');
+          var pg = document.getElementById('bt-pages').value.trim();
+          var tbpm = Number(document.getElementById('bt-bpm').value) || null;
+          var nt = document.getElementById('bt-note').value.trim();
+          book.chapters = Array.isArray(book.chapters) ? book.chapters : [];
+          if (editingTopicId) {
+            var exCh = book.chapters.find(function (x) { return x.id === editingTopicId; });
+            if (exCh) {
+              exCh.title = t;
+              exCh.pages = pg;
+              exCh.targetBpm = tbpm;
+              exCh.note = nt;
+            }
+            editingTopicId = null;
+            document.getElementById('btn-bt-save').textContent = 'Add';
+            document.getElementById('bt-title').value = '';
+            document.getElementById('bt-pages').value = '';
+            document.getElementById('bt-bpm').value = '';
+            document.getElementById('bt-note').value = '';
+            document.getElementById('bt-add-form').style.display = 'none';
+            saveState(); renderBookTopics(); toast('Topic updated.');
+          } else {
+            book.chapters.push({ id: uid('ch'), title: t, pages: pg, targetBpm: tbpm, bpm: null, note: nt, status: 'todo' });
+            document.getElementById('bt-title').value = '';
+            document.getElementById('bt-pages').value = '';
+            document.getElementById('bt-bpm').value = '';
+            document.getElementById('bt-note').value = '';
+            document.getElementById('bt-add-form').style.display = 'none';
+            saveState(); renderBookTopics(); toast('Topic added.');
+          }
+        };
+        document.getElementById('btn-cancel-book').onclick = function () { document.getElementById('book-form').style.display = 'none'; };
+        document.getElementById('btn-save-book').onclick = function () {
+          var title = document.getElementById('bk-title').value.trim(); if (!title) return toast('Enter book title.');
+          var total = Number(document.getElementById('bk-total').value) || 0, page = Math.max(1, Number(document.getElementById('bk-page').value) || 1), dmin = Math.max(1, Number(document.getElementById('bk-min').value) || 15), note = document.getElementById('bk-note').value.trim();
+          var file = document.getElementById('bk-pdf').files && document.getElementById('bk-pdf').files[0], id = editingBookId || uid('bk'), ex = state.books.find(function (x) { return x.id === id; });
+          if (ex) { ex.title = title; ex.totalPages = total; ex.currentPage = page; ex.dailyMin = dmin; ex.note = note; if (file) ex.hasPdf = true; }
+          else state.books.push({ id: id, title: title, totalPages: total, currentPage: page, dailyMin: dmin, note: note, hasPdf: Boolean(file), chapters: [] });
+          if (file) putPdf(id, file); saveState(); document.getElementById('book-form').style.display = 'none'; renderBooks(); toast('Book saved.');
+        };
+        document.getElementById('pm-close').onclick = function () { if (pmTimer) { clearInterval(pmTimer); pmTimer = null; } document.getElementById('pdf-modal').classList.remove('open'); if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; } renderBooks(); };
+        document.getElementById('pm-prev').onclick = function () { var b = state.books.find(function (x) { return x.id === openBookId; }); if (!b) return; b.currentPage = Math.max(1, (b.currentPage || 1) - 1); document.getElementById('pm-page').textContent = 'p. ' + b.currentPage + (b.totalPages ? ' / ' + b.totalPages : ''); saveState(); };
+        document.getElementById('pm-next').onclick = function () { var b = state.books.find(function (x) { return x.id === openBookId; }); if (!b) return; b.currentPage = (b.currentPage || 1) + 1; if (b.totalPages && b.currentPage > b.totalPages) b.currentPage = b.totalPages; document.getElementById('pm-page').textContent = 'p. ' + b.currentPage + (b.totalPages ? ' / ' + b.totalPages : ''); saveState(); };
+        document.getElementById('pm-done').onclick = function () {
+          var b = state.books.find(function (x) { return x.id === openBookId; }); if (!b) return;
+          state.practiceLog[todayStr()] = (state.practiceLog[todayStr()] || 0) + (b.dailyMin || 15);
+          b.currentPage = (b.currentPage || 1) + 1; if (b.totalPages && b.currentPage > b.totalPages) b.currentPage = b.totalPages;
+          document.getElementById('pm-page').textContent = 'p. ' + b.currentPage + (b.totalPages ? ' / ' + b.totalPages : ''); saveState(); toast('Done (+' + (b.dailyMin || 15) + ' min).');
+        };
+        document.getElementById('pm-metro').onclick = function () { toggleMetro(); syncMetroUI(); };
+        document.getElementById('pm-tstart').onclick = function () {
+          if (pmTimer) { clearInterval(pmTimer); pmTimer = null; this.textContent = 'Start'; return; }
+          getCtx(); this.textContent = 'Pause';
+          pmTimer = setInterval(function () { pmSec--; if (pmSec <= 0) { pmSec = 0; clearInterval(pmTimer); pmTimer = null; playChime(); document.getElementById('pm-tstart').textContent = 'Start'; } document.getElementById('pm-timer').textContent = fmtTime(pmSec); }, 1000);
+        };
+        document.getElementById('metro-slider').oninput = function () { setBpm(this.value); };
+        document.getElementById('btn-bpm-m5').onclick = function () { setBpm(state.metro.bpm - 5); };
+        document.getElementById('btn-bpm-m1').onclick = function () { setBpm(state.metro.bpm - 1); };
+        document.getElementById('btn-bpm-p1').onclick = function () { setBpm(state.metro.bpm + 1); };
+        document.getElementById('btn-bpm-p5').onclick = function () { setBpm(state.metro.bpm + 5); };
+        document.getElementById('btn-bpm-tap').onclick = function () {
+          var now = Date.now(); tapTimes.push(now); if (tapTimes.length > 4) tapTimes.shift();
+          if (tapTimes.length >= 2) { var sum = 0; for (var t = 1; t < tapTimes.length; t++) sum += tapTimes[t] - tapTimes[t - 1]; var avg = sum / (tapTimes.length - 1); if (avg > 200 && avg < 2500) setBpm(60000 / avg); }
+        };
+        document.getElementById('btn-metro-start').onclick = toggleMetro;
+        document.getElementById('btn-metro-triplet').onclick = function () { state.metro.triplet = !state.metro.triplet; saveState(); syncMetroUI(); if (metroRunning) startMetroInterval(); };
+        document.querySelectorAll('#metro-sigs .seg-btn').forEach(function (b) { b.onclick = function () { state.metro.sig = this.getAttribute('data-sig'); saveState(); syncMetroUI(); renderMetroDots(-1); }; });
+        document.querySelectorAll('#metro-sounds .seg-btn').forEach(function (b) { b.onclick = function () { state.metro.sound = this.getAttribute('data-sound'); saveState(); syncMetroUI(); }; });
+        document.addEventListener('keydown', function (ev) { if (ev.code === 'Space') { var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : ''; if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && document.getElementById('view-metro').classList.contains('active')) { ev.preventDefault(); toggleMetro(); } } });
+        document.getElementById('btn-new-goal').onclick = function () { editingGoalId = null; document.getElementById('gl-title').value = ''; document.getElementById('goal-form').style.display = 'block'; };
+        document.getElementById('btn-cancel-goal').onclick = function () { document.getElementById('goal-form').style.display = 'none'; };
+        document.getElementById('btn-save-goal').onclick = function () {
+          var title = document.getElementById('gl-title').value.trim(); if (!title) return toast('Enter goal name.');
+          if (editingGoalId) { var g = state.goals.find(function (x) { return x.id === editingGoalId; }); if (g) { g.title = title; } }
+          else state.goals.push({ id: uid('g'), title: title, done: false });
+          document.getElementById('goal-form').style.display = 'none'; saveState(); renderGoals(); toast('Goal saved.');
+        };
+        document.getElementById('prog-metric-bpm').onclick = function () { state.prog.metric = 'bpm'; saveState(); renderProgress(); };
+        document.getElementById('prog-metric-changes').onclick = function () { state.prog.metric = 'changes'; saveState(); renderProgress(); };
+        document.getElementById('pc-metric-bpm').onclick = function () { state.prog.customMetric = 'bpm'; saveState(); renderProgress(); };
+        document.getElementById('pc-metric-reps').onclick = function () { state.prog.customMetric = 'reps'; saveState(); renderProgress(); };
+        document.getElementById('prog-step-select').onchange = function () { state.prog.dateStep = Number(this.value) === 1 ? 1 : 5; saveState(); renderProgress(); };
+        document.getElementById('pc-step-select').onchange = function () { state.prog.dateStep = Number(this.value) === 1 ? 1 : 5; saveState(); renderProgress(); };
+        document.getElementById('pt-metric-bpm').onclick = function () { state.prog.customMetric = 'bpm'; saveState(); renderProgress(); };
+        document.getElementById('pt-metric-reps').onclick = function () { state.prog.customMetric = 'reps'; saveState(); renderProgress(); };
+        document.getElementById('pt-step-select').onchange = function () { state.prog.dateStep = Number(this.value) === 1 ? 1 : 5; saveState(); renderProgress(); };
+        document.getElementById('prog-target-input').onchange = function () { var v = Math.max(10, Math.min(300, Number(this.value) || 80)); if (state.prog.metric === 'changes') state.prog.targetChanges = v; else state.prog.targetBpm = v; saveState(); renderProgress(); };
+        document.getElementById('btn-load-sample').onclick = function () {
+          var tk = todayStr(), offsets = [-28, -18, -9, 0];
+          [['C', 'D7', [48, 56, 62, 70], [28, 36, 42, 48]], ['C', 'G', [55, 64, 72, 82], [35, 44, 52, 61]], ['D', 'A', [50, 58, 66, 74], [30, 38, 46, 54]], ['E', 'Am', [60, 68, 76, 84], [40, 48, 55, 64]], ['Dm', 'D7', [42, 44, 46, 48], [22, 24, 26, 28]]].forEach(function (dp) {
+            for (var j = 0; j < 4; j++) state.transitionLogs.push({ id: uid('smp'), date: addDays(tk, offsets[j]), pairKey: canonicalKey(dp[0], dp[1]), a: dp[0], b: dp[1], bpm: dp[2][j], changes: dp[3][j], clean: j !== 1, isSample: true });
+          });
+          for (var d = 0; d < 24; d++) { var dt = addDays(tk, -d * 2); if (!state.practiceLog[dt]) state.practiceLog[dt] = 15 + (d % 3) * 10; }
+          state.prog.selectedKey = canonicalKey('C', 'D7'); saveState(); renderProgress(); toast('Sample data loaded.');
+        };
+        document.getElementById('btn-clear-sample').onclick = function () { state.transitionLogs = state.transitionLogs.filter(function (l) { return !l.isSample; }); saveState(); renderProgress(); toast('Sample data cleared.'); };
+      }
+
+      try {
+        bindEvents();
+        renderToday();
+        syncMetroUI();
+        renderMetroDots(-1);
+      } catch (e) {
+        showErrorBanner(e && e.message ? e.message : String(e));
+      }
+    })();
+  </script>
+</body>
+</html>
